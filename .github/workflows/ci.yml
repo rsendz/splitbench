@@ -1,0 +1,34 @@
+# `npm run check` is the whole gate, so a green tick here means the same thing
+# as a green run locally. Nothing in it calls the API or needs credentials.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # Sandboxed commands need bubblewrap and socat on Linux, and Ubuntu's
+      # AppArmor profile blocks the user namespaces bubblewrap relies on.
+      - name: install sandbox dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap socat ripgrep
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - run: npm ci
+      - run: npm run check

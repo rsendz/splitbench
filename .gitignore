@@ -1,0 +1,6 @@
+node_modules/
+dist/
+coverage/
+splitbench-results/
+__pycache__/
+*.tgz
