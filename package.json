@@ -19,7 +19,7 @@
     "scripts/analyze.py"
   ],
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "tsx src/index.ts",
