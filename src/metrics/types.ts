@@ -1,0 +1,73 @@
+import type { ArchitectureId, Credential, Effort, RunStatus } from "../types.ts";
+
+// These are the saved file format, hence the snake_case. scripts/analyze.py reads it too.
+
+export interface TrialResult {
+  trial: number;
+  status: RunStatus;
+  error?: string;
+  score: number;
+  cost_usd: number;
+  /** The run died before reporting its usage, so tokens and cost are estimates. */
+  estimated: boolean;
+  latency_seconds: number;
+  total_tokens: number;
+  /** Includes cached input, which is broken out below. */
+  input_tokens: number;
+  cache_read_tokens: number;
+  cache_write_tokens: number;
+  output_tokens: number;
+  turns: number;
+  subagents: number;
+  tool_calls: Record<string, number>;
+  rubric_scores: Record<string, number>;
+  rubric_details: Record<string, string>;
+  diff_file: string;
+}
+
+/** Means over all trials. */
+export interface ArchitectureResult {
+  successes: number;
+  score: number;
+  cost_usd: number;
+  latency_seconds: number;
+  total_tokens: number;
+  input_tokens: number;
+  output_tokens: number;
+  turns: number;
+  tool_calls: Record<string, number>;
+  rubric_scores: Record<string, number>;
+  /** Sample standard deviation. */
+  spread: { score: number; cost_usd: number; latency_seconds: number; total_tokens: number };
+  trials: TrialResult[];
+}
+
+export interface Winner {
+  accuracy: ArchitectureId | null;
+  cost: ArchitectureId | null;
+  speed: ArchitectureId | null;
+  tokens: ArchitectureId | null;
+  overall: ArchitectureId | null;
+}
+
+export interface BenchmarkResult {
+  format: 1;
+  run_id: string;
+  timestamp: string;
+  splitbench_version: string;
+  task: string;
+  description: string;
+  model: string;
+  effort: Effort;
+  credential: Credential;
+  parallel: boolean;
+  repeat: number;
+  max_turns: number;
+  max_budget_usd: number;
+  judged: boolean;
+  judge_cost_usd: number;
+  /** Set when the run ended before every trial had finished. */
+  stopped?: string;
+  results: Partial<Record<ArchitectureId, ArchitectureResult>>;
+  winner: Winner;
+}

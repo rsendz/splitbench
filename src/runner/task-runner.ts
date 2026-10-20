@@ -1,0 +1,361 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import type { Config } from "../config.ts";
+import { grade } from "../eval/engine.ts";
+import { judge } from "../eval/judge.ts";
+import type { TestCase } from "../eval/rubric.ts";
+import { pickWinners, summarize } from "../metrics/aggregator.ts";
+import {
+  type ArchitectureMetrics,
+  applyEvent,
+  isEstimate,
+  newMetrics,
+  usageOf,
+} from "../metrics/collector.ts";
+import type { BenchmarkResult, TrialResult } from "../metrics/types.ts";
+import { EventLog } from "../output/event-log.ts";
+import { EVENTS_FILE, RESULT_FILE, writeResult } from "../output/json-writer.ts";
+import { PACKAGE_ROOT, realPath, VERSION } from "../paths.ts";
+import { agentEnv } from "../sdk/env.ts";
+import { Allowance, callAgent, type Session, Stop } from "../sdk/query-wrapper.ts";
+import { benchmarkTools } from "../sdk/tools.ts";
+import {
+  type ArchitectureEvent,
+  type ArchitectureId,
+  type Credential,
+  type LoggedEvent,
+  type RunStatus,
+  tokensIn,
+  totalTokens,
+} from "../types.ts";
+import { runFanOut } from "./architecture/fan-out.ts";
+import { runHierarchical } from "./architecture/hierarchical.ts";
+import { runPipeline } from "./architecture/pipeline.ts";
+import { runSingle } from "./architecture/single.ts";
+import type { ArchitectureRunner } from "./architecture/types.ts";
+import type { Boundary } from "./isolation.ts";
+import { getDiff, RunRoot, type Workspace } from "./sandbox.ts";
+
+const RUNNERS: Record<ArchitectureId, ArchitectureRunner> = {
+  single: runSingle,
+  pipeline: runPipeline,
+  fan_out: runFanOut,
+  hierarchical: runHierarchical,
+};
+
+const JUDGE_BUDGET_USD = 1;
+const JUDGE_TURNS = 30;
+
+export interface BenchmarkOptions {
+  testCase: TestCase;
+  config: Config;
+  credential: Credential;
+  onEvent: (entry: LoggedEvent) => void;
+  signal: AbortSignal;
+}
+
+export interface Benchmark {
+  result: BenchmarkResult;
+  directory: string;
+}
+
+export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark> {
+  const { testCase, config, credential, signal } = options;
+  const started = new Date();
+  const runId = newRunId(started);
+  const directory = path.resolve(config.outputDir, runId);
+  await fs.mkdir(directory, { recursive: true });
+  const log = new EventLog(path.join(directory, EVENTS_FILE));
+  const root = await RunRoot.create();
+
+  // Aborted by the user, or by the first architecture to hit the plan's limit.
+  const everything = new AbortController();
+  const onAbort = () => everything.abort(signal.reason);
+  if (signal.aborted) onAbort();
+  signal.addEventListener("abort", onAbort, { once: true });
+
+  const send = (entry: LoggedEvent) => {
+    log.write(entry);
+    options.onEvent(entry);
+  };
+  const now = () => Date.now() - started.getTime();
+  const maxBudgetUsd = config.maxBudgetUsd ?? testCase.max_budget_usd;
+  const run = new BenchmarkRun({
+    ...options,
+    root,
+    directory,
+    everything,
+    now,
+    send,
+    maxBudgetUsd,
+    timeoutSeconds: config.timeoutSeconds ?? testCase.timeout_seconds,
+  });
+
+  try {
+    send({
+      at: now(),
+      type: "run",
+      info: {
+        runId,
+        task: testCase.name,
+        description: testCase.description,
+        model: config.model,
+        effort: config.effort,
+        credential,
+        architectures: config.architectures,
+        maxTurns: config.maxTurns,
+        maxBudgetUsd,
+        repeat: config.repeat,
+        parallel: config.parallel,
+      },
+    });
+    const trials = await run.all();
+    const results = Object.fromEntries(
+      config.architectures.map((id) => [id, summarize(trials.get(id) ?? [])]),
+    );
+    const judged = config.judge && testCase.rubric.criteria.some((c) => c.check === "judge");
+    const result: BenchmarkResult = {
+      format: 1,
+      run_id: runId,
+      timestamp: started.toISOString(),
+      splitbench_version: VERSION,
+      task: testCase.name,
+      description: testCase.description,
+      model: run.model ?? config.model,
+      effort: config.effort,
+      credential,
+      parallel: config.parallel,
+      repeat: config.repeat,
+      max_turns: config.maxTurns,
+      max_budget_usd: maxBudgetUsd,
+      judged,
+      judge_cost_usd: run.judgeCostUsd,
+      stopped: everything.signal.aborted ? stopFrom(everything.signal.reason).message : undefined,
+      results,
+      winner: pickWinners(results),
+    };
+    writeResult(path.join(directory, RESULT_FILE), result);
+    send({ at: now(), type: "done" });
+    return { result, directory };
+  } finally {
+    signal.removeEventListener("abort", onAbort);
+    log.close();
+    if (config.keepWorkspaces)
+      options.onEvent({ at: now(), type: "notice", message: `Workspaces kept in ${root.dir}` });
+    else await root.remove();
+  }
+}
+
+interface RunOptions extends BenchmarkOptions {
+  root: RunRoot;
+  directory: string;
+  everything: AbortController;
+  now: () => number;
+  send: (entry: LoggedEvent) => void;
+  maxBudgetUsd: number;
+  timeoutSeconds: number;
+}
+
+class BenchmarkRun {
+  judgeCostUsd = 0;
+  /** The full model id, once an agent has reported it. */
+  model: string | undefined;
+
+  constructor(private readonly options: RunOptions) {}
+
+  async all(): Promise<Map<ArchitectureId, TrialResult[]>> {
+    const { testCase, config, root, everything, send, now } = this.options;
+    const { architectures } = config;
+    const results = new Map<ArchitectureId, TrialResult[]>(architectures.map((id) => [id, []]));
+    const base = await root.prepare(testCase.targetDir, testCase.setup, everything.signal);
+
+    for (let trial = 1; trial <= config.repeat; trial++) {
+      if (trial > 1 && everything.signal.aborted) break;
+      send({ at: now(), type: "trial", trial });
+      const record = async (id: ArchitectureId) => {
+        results.get(id)?.push(await this.trial(id, trial, base));
+      };
+      if (config.parallel) {
+        await Promise.all(architectures.map(record));
+      } else {
+        // Start with a different one each time, so none always goes first.
+        const shift = (trial - 1) % architectures.length;
+        for (const id of [...architectures.slice(shift), ...architectures.slice(0, shift)]) {
+          await record(id);
+        }
+      }
+    }
+    return results;
+  }
+
+  private async trial(id: ArchitectureId, trial: number, base: Workspace): Promise<TrialResult> {
+    const { root, directory, everything, send, now, testCase } = this.options;
+    const name = `${id}-${trial}`;
+    let metrics: ArchitectureMetrics = newMetrics(id);
+    const emit = (event: ArchitectureEvent) => {
+      const at = now();
+      metrics = applyEvent(metrics, event, at);
+      send({ at, type: "arch", arch: id, event });
+    };
+
+    const workspace = await root.clone(base, name);
+    emit({ type: "start" });
+    const { status, error } = await this.runArchitecture(id, name, workspace, emit);
+    emit({ type: "end", status, error });
+    this.model = metrics.model ?? this.model;
+
+    const diff = await getDiff(workspace);
+    const diffFile = `${name}.diff`;
+    await fs.writeFile(path.join(directory, diffFile), diff);
+
+    // Stopped runs are graded too: how far it got before the limit is worth knowing.
+    let score = 0;
+    let criteria: { name: string; points: number; detail: string }[] = [];
+    if (!everything.signal.aborted) {
+      try {
+        const graded = await grade({
+          testCase,
+          workspace,
+          root,
+          name,
+          signal: everything.signal,
+          judge: this.judgeFor(name, diff),
+        });
+        ({ score, criteria } = graded);
+        emit({ type: "graded", score });
+      } catch (reason) {
+        if (!everything.signal.aborted) throw reason;
+      }
+    }
+
+    const usage = usageOf(metrics);
+    return {
+      trial,
+      status,
+      error,
+      score,
+      cost_usd: usage.costUsd,
+      estimated: isEstimate(metrics),
+      latency_seconds: ((metrics.endedAt ?? 0) - (metrics.startedAt ?? 0)) / 1000,
+      total_tokens: totalTokens(usage),
+      input_tokens: tokensIn(usage),
+      cache_read_tokens: usage.cacheReadTokens,
+      cache_write_tokens: usage.cacheWriteTokens,
+      output_tokens: usage.outputTokens,
+      turns: metrics.turns,
+      subagents: metrics.subagents,
+      tool_calls: metrics.toolCalls,
+      rubric_scores: Object.fromEntries(criteria.map((c) => [c.name, c.points])),
+      rubric_details: Object.fromEntries(criteria.map((c) => [c.name, c.detail])),
+      diff_file: diffFile,
+    };
+  }
+
+  private async runArchitecture(
+    id: ArchitectureId,
+    name: string,
+    workspace: Workspace,
+    emit: (event: ArchitectureEvent) => void,
+  ): Promise<{ status: RunStatus; error?: string }> {
+    const { testCase, config, root, everything, maxBudgetUsd, timeoutSeconds } = this.options;
+    const controller = new AbortController();
+    const onAbort = () => controller.abort(everything.signal.reason);
+    if (everything.signal.aborted) onAbort();
+    everything.signal.addEventListener("abort", onAbort, { once: true });
+    const timer = setTimeout(
+      () => controller.abort(new Stop("timeout", `Ran out of time after ${timeoutSeconds}s`)),
+      timeoutSeconds * 1000,
+    );
+    const allowance = new Allowance(config.maxTurns, maxBudgetUsd);
+    const callIn = (target: Workspace) => {
+      const session = this.session(target, allowance, controller.signal, emit);
+      return <T>(call: Parameters<typeof callAgent<T>>[1]) => callAgent<T>(session, call);
+    };
+    try {
+      await RUNNERS[id]({
+        task: testCase.task_prompt,
+        workspace,
+        emit,
+        call: callIn(workspace),
+        fork: async (label) => {
+          const copy = await root.clone(workspace, `${name}-${label}`);
+          return { workspace: copy, call: callIn(copy) };
+        },
+        remainingUsd: () => allowance.remainingUsd,
+      });
+      return { status: "success" };
+    } catch (error) {
+      if (error instanceof Stop) return { status: error.status, error: error.message };
+      return { status: "error", error: (error as Error).message };
+    } finally {
+      clearTimeout(timer);
+      everything.signal.removeEventListener("abort", onAbort);
+    }
+  }
+
+  private session(
+    workspace: Workspace,
+    allowance: Allowance,
+    signal: AbortSignal,
+    emit: Session["emit"],
+  ): Session {
+    const { config, testCase, root, everything } = this.options;
+    const boundary: Boundary = {
+      workspace: workspace.dir,
+      runRoot: root.dir,
+      hidden: hiddenPaths(testCase, config.outputDir),
+    };
+    return {
+      model: config.model,
+      effort: config.effort,
+      env: agentEnv({ usePlan: config.auth === "plan" }),
+      boundary,
+      allowance,
+      tools: benchmarkTools(workspace, boundary, testCase.test_command, signal),
+      signal,
+      allowOverage: config.allowOverage,
+      emit,
+      onUsageLimit: (stop) => everything.abort(stop),
+    };
+  }
+
+  private judgeFor(name: string, diff: string) {
+    const { config, testCase, root, everything } = this.options;
+    if (!config.judge) return undefined;
+    return async (criteria: Parameters<typeof judge>[3], workspace: Workspace) => {
+      const copy = await root.clone(workspace, `${name}-judging`);
+      const allowance = new Allowance(JUDGE_TURNS, JUDGE_BUDGET_USD);
+      const session = this.session(copy, allowance, everything.signal, () => {});
+      try {
+        return await judge(
+          (call) => callAgent(session, call),
+          testCase.task_prompt,
+          diff,
+          criteria,
+        );
+      } finally {
+        this.judgeCostUsd += allowance.spentUsd;
+      }
+    };
+  }
+}
+
+/** Anything that would tell an agent how it is going to be graded. */
+function hiddenPaths(testCase: TestCase, outputDir: string): string[] {
+  const paths = [testCase.file, path.resolve(outputDir), testCase.hiddenTests];
+  paths.push(path.join(PACKAGE_ROOT, "fixtures"), path.join(PACKAGE_ROOT, "test-cases"));
+  return paths.filter((p) => p !== undefined).map(realPath);
+}
+
+function stopFrom(reason: unknown): Stop {
+  return reason instanceof Stop ? reason : new Stop("cancelled", "Cancelled");
+}
+
+function newRunId(date: Date): string {
+  const stamp = date
+    .toISOString()
+    .replace(/\.\d+Z$/, "")
+    .replace("T", "-")
+    .replaceAll(":", "");
+  return `run-${stamp}-${Math.random().toString(36).slice(2, 6)}`;
+}
