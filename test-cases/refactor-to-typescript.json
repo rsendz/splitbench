@@ -1,0 +1,61 @@
+{
+  "name": "refactor-to-typescript",
+  "description": "Convert a small JavaScript module to typed TypeScript",
+  "task_prompt": "Convert this project from JavaScript to TypeScript.\n\n- Rename src/cart.js to src/cart.ts and test/cart.test.js to test/cart.test.ts, and remove the originals. Node runs .ts files directly, so there is no build step, and imports use the .ts extension.\n- Export the types CartItem, Cart and Discount from src/cart.ts. Discount should be a union that only allows the two valid shapes.\n- Give every function parameter and return types. Do not use any.\n- \"npm run typecheck\" and \"npm test\" must both pass. Behavior must not change.",
+  "target_dir": "../fixtures/js-to-ts/project",
+  "setup": "npm ci --ignore-scripts --no-audit --no-fund",
+  "test_command": "npm test && npm run typecheck",
+  "hidden_tests": "../fixtures/js-to-ts/hidden",
+  "rubric": {
+    "criteria": [
+      {
+        "name": "behavior",
+        "description": "The converted module behaves as before",
+        "points": 3,
+        "check": "test",
+        "test_command": "node --test hidden/behavior.test.js"
+      },
+      {
+        "name": "types",
+        "description": "The exported types accept valid values and reject invalid ones",
+        "points": 3,
+        "check": "test",
+        "test_command": "npx --no-install tsc -p hidden/tsconfig.json"
+      },
+      {
+        "name": "typecheck",
+        "description": "The project type-checks",
+        "points": 1,
+        "check": "test",
+        "test_command": "test -f src/cart.ts && npx --no-install tsc --noEmit -p tsconfig.json"
+      },
+      {
+        "name": "converted",
+        "description": "The JavaScript files are gone and the tests were converted",
+        "points": 2,
+        "check": "test",
+        "test_command": "test -f test/cart.test.ts && ! test -e src/cart.js && ! test -e test/cart.test.js"
+      },
+      {
+        "name": "no_any",
+        "description": "No use of any in the source",
+        "points": 1,
+        "check": "grep",
+        "pattern": ":\\s*any\\b|<any\\b|\\bas any\\b|\\bany\\[\\]|@ts-(ignore|nocheck)",
+        "files": [
+          "src/**"
+        ],
+        "absent": true
+      },
+      {
+        "name": "code_quality",
+        "description": "The change is clear, minimal, and in keeping with the surrounding code",
+        "points": 2,
+        "check": "judge"
+      }
+    ],
+    "total_points": 12
+  },
+  "timeout_seconds": 600,
+  "max_budget_usd": 2.0
+}

@@ -1,0 +1,59 @@
+{
+  "name": "add-error-handling",
+  "description": "Return proper JSON errors from an Express API",
+  "task_prompt": "Errors in this API currently surface as Express's default HTML 500 page. Add error handling so that every route responds with JSON:\n\n- When the store throws a NotFoundError: status 404 and { \"error\": \"<the error's message>\" }.\n- When the request body is malformed JSON: status 400 and { \"error\": \"Invalid JSON\" }.\n- For any other error: status 500 and { \"error\": \"Internal server error\" }, without leaking details to the client.\n\nSuccessful responses must not change. Add tests for the new behavior.",
+  "target_dir": "../fixtures/express-app/project",
+  "setup": "npm ci --ignore-scripts --no-audit --no-fund",
+  "test_command": "npm test",
+  "hidden_tests": "../fixtures/express-app/errors/hidden",
+  "rubric": {
+    "criteria": [
+      {
+        "name": "not_found",
+        "description": "Missing records answer 404 with a JSON message",
+        "points": 3,
+        "check": "test",
+        "test_command": "node --test hidden/not-found.test.js"
+      },
+      {
+        "name": "unexpected_errors",
+        "description": "Unexpected failures answer a generic 500",
+        "points": 3,
+        "check": "test",
+        "test_command": "node --test hidden/unexpected.test.js"
+      },
+      {
+        "name": "malformed_json",
+        "description": "Malformed JSON answers 400",
+        "points": 2,
+        "check": "test",
+        "test_command": "node --test hidden/bad-json.test.js"
+      },
+      {
+        "name": "tests_pass",
+        "description": "The original tests still pass",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test test/users.test.js test/orders.test.js"
+      },
+      {
+        "name": "tests_added",
+        "description": "Tests were added or extended",
+        "points": 1,
+        "check": "diff",
+        "must_change": [
+          "test/**"
+        ]
+      },
+      {
+        "name": "code_quality",
+        "description": "The change is clear, minimal, and in keeping with the surrounding code",
+        "points": 2,
+        "check": "judge"
+      }
+    ],
+    "total_points": 12
+  },
+  "timeout_seconds": 600,
+  "max_budget_usd": 2.0
+}

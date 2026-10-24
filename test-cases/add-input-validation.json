@@ -1,0 +1,59 @@
+{
+  "name": "add-input-validation",
+  "description": "Validate email and password on a signup endpoint",
+  "task_prompt": "Add input validation to the POST /api/users signup endpoint.\n\n- The email must be a string in a valid email format.\n- The password must be a string of at least 8 characters with at least one number.\n- When something is invalid, or there is no body, respond with status 400 and { \"errors\": [{ \"field\": \"email\", \"message\": \"...\" }] }, with one entry for each invalid field.\n- Nothing invalid may reach the store.\n- Add tests for the new behavior.",
+  "target_dir": "../fixtures/express-app/project",
+  "setup": "npm ci --ignore-scripts --no-audit --no-fund",
+  "test_command": "npm test",
+  "hidden_tests": "../fixtures/express-app/validation/hidden",
+  "rubric": {
+    "criteria": [
+      {
+        "name": "email_validation",
+        "description": "Invalid emails are rejected and valid ones accepted",
+        "points": 3,
+        "check": "test",
+        "test_command": "node --test hidden/email.test.js"
+      },
+      {
+        "name": "password_validation",
+        "description": "The length and number rules are enforced",
+        "points": 3,
+        "check": "test",
+        "test_command": "node --test hidden/password.test.js"
+      },
+      {
+        "name": "error_messages",
+        "description": "Every invalid field is reported with a message",
+        "points": 2,
+        "check": "test",
+        "test_command": "node --test hidden/messages.test.js"
+      },
+      {
+        "name": "tests_pass",
+        "description": "The original tests still pass",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test test/users.test.js test/orders.test.js"
+      },
+      {
+        "name": "tests_added",
+        "description": "Tests were added or extended",
+        "points": 1,
+        "check": "diff",
+        "must_change": [
+          "test/**"
+        ]
+      },
+      {
+        "name": "code_quality",
+        "description": "The change is clear, minimal, and in keeping with the surrounding code",
+        "points": 2,
+        "check": "judge"
+      }
+    ],
+    "total_points": 12
+  },
+  "timeout_seconds": 600,
+  "max_budget_usd": 2.0
+}

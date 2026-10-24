@@ -1,0 +1,54 @@
+{
+  "name": "add-test-coverage",
+  "description": "Write tests for an untested utility module",
+  "task_prompt": "src/text.js has no tests. Write a thorough test suite for it in the test directory, using node:test and node:assert so that \"npm test\" runs it.\n\nCover each function's documented behavior, its edge cases and its errors. The tests should fail if any of that behavior breaks. Do not change src/text.js.",
+  "target_dir": "../fixtures/untested-utils/project",
+  "test_command": "npm test",
+  "hidden_tests": "../fixtures/untested-utils/hidden",
+  "rubric": {
+    "criteria": [
+      {
+        "name": "slugify_tested",
+        "description": "The tests catch broken versions of slugify",
+        "points": 3,
+        "check": "test",
+        "test_command": "node hidden/mutants.js slugify"
+      },
+      {
+        "name": "truncate_tested",
+        "description": "The tests catch broken versions of truncate",
+        "points": 3,
+        "check": "test",
+        "test_command": "node hidden/mutants.js truncate"
+      },
+      {
+        "name": "parse_duration_tested",
+        "description": "The tests catch broken versions of parseDuration",
+        "points": 3,
+        "check": "test",
+        "test_command": "node hidden/mutants.js parseDuration"
+      },
+      {
+        "name": "source_untouched",
+        "description": "Tests were added and the module was left alone",
+        "points": 1,
+        "check": "diff",
+        "must_change": [
+          "test/**"
+        ],
+        "must_not_change": [
+          "src/**"
+        ]
+      },
+      {
+        "name": "code_quality",
+        "description": "The change is clear, minimal, and in keeping with the surrounding code",
+        "points": 2,
+        "check": "judge"
+      }
+    ],
+    "total_points": 12
+  },
+  "timeout_seconds": 600,
+  "max_budget_usd": 2.0
+}

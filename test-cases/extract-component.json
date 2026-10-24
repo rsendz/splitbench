@@ -1,0 +1,64 @@
+{
+  "name": "extract-component",
+  "description": "Extract a React component into its own file",
+  "task_prompt": "ProductList renders each product's card inline. Extract the card into its own component.\n\n- Create src/components/ProductCard.jsx with a named export ProductCard that takes the props product and onAdd and renders the <article> element with everything inside it.\n- Use it in ProductList, which keeps the <li> elements and their keys.\n- The rendered HTML and the behavior must stay exactly the same, and no code should be left behind unused or duplicated.",
+  "target_dir": "../fixtures/react-extract/project",
+  "setup": "npm ci --ignore-scripts --no-audit --no-fund",
+  "test_command": "npm test",
+  "hidden_tests": "../fixtures/react-extract/hidden",
+  "rubric": {
+    "criteria": [
+      {
+        "name": "card_renders",
+        "description": "ProductCard renders the same markup on its own",
+        "points": 4,
+        "check": "test",
+        "test_command": "node --import tsx --test hidden/card.test.jsx"
+      },
+      {
+        "name": "card_adds",
+        "description": "The button still calls onAdd with the product id",
+        "points": 2,
+        "check": "test",
+        "test_command": "node --import tsx --test hidden/add.test.jsx"
+      },
+      {
+        "name": "tests_pass",
+        "description": "The original tests still pass",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --import tsx --test test/product-list.test.jsx"
+      },
+      {
+        "name": "used_in_list",
+        "description": "ProductList uses the new component",
+        "points": 2,
+        "check": "grep",
+        "pattern": "<ProductCard\\b",
+        "files": [
+          "src/components/ProductList.jsx"
+        ]
+      },
+      {
+        "name": "nothing_left_behind",
+        "description": "The old markup and helpers are gone from ProductList",
+        "points": 1,
+        "check": "grep",
+        "pattern": "<article|formatPrice",
+        "files": [
+          "src/components/ProductList.jsx"
+        ],
+        "absent": true
+      },
+      {
+        "name": "code_quality",
+        "description": "The change is clear, minimal, and in keeping with the surrounding code",
+        "points": 2,
+        "check": "judge"
+      }
+    ],
+    "total_points": 12
+  },
+  "timeout_seconds": 600,
+  "max_budget_usd": 2.0
+}

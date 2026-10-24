@@ -1,0 +1,58 @@
+{
+  "name": "fix-async-bug",
+  "description": "Fix race conditions in an inventory service",
+  "task_prompt": "Customers have been able to buy more stock than we have, and processOrders sometimes returns before the orders are done. Find and fix the concurrency bugs in this project.\n\n- Concurrent calls to reserve and release must never oversell or lose an update.\n- Work on one product must not have to wait for another, and a failed call must not block later ones.\n- processOrders must behave the way its comment says, and pass unexpected errors on to the caller.\n\nKeep the public API and the store interface as they are. Add tests that would have caught the bugs.",
+  "target_dir": "../fixtures/async-bug/project",
+  "test_command": "npm test",
+  "hidden_tests": "../fixtures/async-bug/hidden",
+  "rubric": {
+    "criteria": [
+      {
+        "name": "no_race",
+        "description": "Concurrent updates neither oversell nor get lost",
+        "points": 4,
+        "check": "test",
+        "test_command": "node --test hidden/race.test.js"
+      },
+      {
+        "name": "orders_awaited",
+        "description": "processOrders waits, keeps the order and passes errors on",
+        "points": 3,
+        "check": "test",
+        "test_command": "node --test hidden/orders.test.js"
+      },
+      {
+        "name": "independent",
+        "description": "Products do not block each other and failures do not wedge the queue",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test hidden/independence.test.js"
+      },
+      {
+        "name": "tests_pass",
+        "description": "The original tests still pass",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test test/inventory.test.js"
+      },
+      {
+        "name": "tests_added",
+        "description": "Tests were added or extended",
+        "points": 1,
+        "check": "diff",
+        "must_change": [
+          "test/**"
+        ]
+      },
+      {
+        "name": "code_quality",
+        "description": "The change is clear, minimal, and in keeping with the surrounding code",
+        "points": 2,
+        "check": "judge"
+      }
+    ],
+    "total_points": 12
+  },
+  "timeout_seconds": 600,
+  "max_budget_usd": 2.0
+}
