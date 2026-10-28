@@ -36,7 +36,7 @@ export type Config = Required<Omit<Settings, "maxBudgetUsd" | "timeoutSeconds">>
   Pick<Settings, "maxBudgetUsd" | "timeoutSeconds">;
 
 const DEFAULTS: Config = {
-  model: "claude-sonnet-4-6",
+  model: "claude-sonnet-5-5",
   effort: "high",
   maxTurns: 50,
   architectures: [...ARCHITECTURES],
