@@ -123,27 +123,49 @@ export async function runSandboxed(
     }),
   );
   const { PATH, HOME, LANG, USER, SHELL } = process.env;
+  const child = execa(process.execPath, [srt, "--settings", settings, "-c", command], {
+    cwd: boundary.workspace,
+    env: { PATH, HOME, LANG, USER, SHELL, CI: "1", NO_COLOR: "1" },
+    extendEnv: false,
+    reject: false,
+    all: true,
+    stdin: "ignore",
+    maxBuffer: 32 * 1024 * 1024,
+    // Its own process group, so that stopping it also stops whatever it started.
+    detached: true,
+  });
+  const stop = () => {
+    try {
+      if (child.pid) process.kill(-child.pid, "SIGKILL");
+    } catch {
+      // Already gone.
+    }
+  };
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    stop();
+  }, timeoutSeconds * 1000);
+  if (signal?.aborted) stop();
+  signal?.addEventListener("abort", stop, { once: true });
+  // A detached group outlives this process unless it is told otherwise.
+  process.once("exit", stop);
   try {
-    const result = await execa(process.execPath, [srt, "--settings", settings, "-c", command], {
-      cwd: boundary.workspace,
-      env: { PATH, HOME, LANG, USER, SHELL, CI: "1", NO_COLOR: "1" },
-      extendEnv: false,
-      reject: false,
-      all: true,
-      stdin: "ignore",
-      timeout: timeoutSeconds * 1000,
-      cancelSignal: signal,
-      forceKillAfterDelay: 2000,
-      maxBuffer: 32 * 1024 * 1024,
-    });
+    const result = await child;
     const output = result.all ?? "";
-    const note = result.timedOut ? `\n[stopped after ${timeoutSeconds}s]` : "";
     return {
       passed: result.exitCode === 0,
       exitCode: result.exitCode ?? null,
-      output: (output.length > MAX_OUTPUT ? `[...]\n${output.slice(-MAX_OUTPUT)}` : output) + note,
+      output:
+        (output.length > MAX_OUTPUT ? `[...]\n${output.slice(-MAX_OUTPUT)}` : output) +
+        (timedOut ? `\n[stopped after ${timeoutSeconds}s]` : ""),
     };
   } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", stop);
+    process.removeListener("exit", stop);
+    // Background processes the command left behind.
+    stop();
     await fs.rm(settings, { force: true });
   }
 }
