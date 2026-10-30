@@ -58,6 +58,7 @@ export interface AgentCall<T = unknown> {
   systemPrompt: string;
   prompt: string;
   tools: string[];
+  /** Subagents this agent can delegate to. */
   agents?: Record<string, AgentDefinition>;
   output?: z.ZodType<T>;
   /** Share of the remaining budget this call may use. */
@@ -142,8 +143,13 @@ function buildOptions(
   abortController: AbortController,
 ): Options {
   const { boundary, allowance } = session;
-  const builtIn = call.tools.filter((tool) => !tool.startsWith("mcp__"));
-  const usesServer = builtIn.length < call.tools.length || call.agents !== undefined;
+  const team = call.agents;
+  // `tools` is the ceiling for the whole session, subagents included, so it has
+  // to cover the team. The lead is then narrowed down by its own definition.
+  const all = [
+    ...new Set([...call.tools, ...Object.values(team ?? {}).flatMap((a) => a.tools ?? [])]),
+  ];
+  const usesServer = all.some((tool) => tool.startsWith("mcp__"));
   return {
     abortController,
     cwd: boundary.workspace,
@@ -151,12 +157,12 @@ function buildOptions(
     model: session.model,
     effort: session.effort,
     systemPrompt: call.systemPrompt,
-    tools: builtIn,
-    allowedTools: [
-      ...call.tools,
-      ...Object.values(call.agents ?? {}).flatMap((a) => a.tools ?? []),
-    ],
-    agents: call.agents,
+    tools: all.filter((tool) => !tool.startsWith("mcp__")),
+    allowedTools: all,
+    ...(team && {
+      agent: call.agent,
+      agents: { ...team, [call.agent]: leadDefinition(call, team) },
+    }),
     mcpServers: usesServer ? { [SERVER_NAME]: session.tools } : {},
     outputFormat: call.output && {
       type: "json_schema",
@@ -177,6 +183,20 @@ function buildOptions(
     strictMcpConfig: true,
     skills: [],
     persistSession: false,
+  };
+}
+
+/** Naming the team keeps the lead from falling back on built-in agent types. */
+function leadDefinition(
+  call: AgentCall<unknown>,
+  team: Record<string, AgentDefinition>,
+): AgentDefinition {
+  const members = Object.keys(team).join(", ");
+  return {
+    description: "Leads the team",
+    prompt: call.systemPrompt,
+    tools: call.tools.map((tool) => (tool === "Agent" ? `Agent(${members})` : tool)),
+    model: "inherit",
   };
 }
 

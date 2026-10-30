@@ -123,9 +123,16 @@ test("every query is cut off from the user's setup and boxed in", async () => {
     });
   }
   const [lead] = calls.filter((c) => roleOf(c) === "coordinator");
-  expect(lead?.options.tools).toContain("Agent");
-  expect(lead?.options.tools).not.toContain("Edit");
-  for (const agent of Object.values(lead?.options.agents ?? {})) {
+  const team = lead?.options.agents ?? {};
+  // The session has to allow what the specialists need, without giving it to the coordinator.
+  expect(lead?.options.tools).toEqual(expect.arrayContaining(["Agent", "Edit", "Write", "Bash"]));
+  expect(lead?.options.agent).toBe("coordinator");
+  expect(team.coordinator?.tools).toContain(
+    "Agent(code-analyst, implementer, test-writer, reviewer)",
+  );
+  expect(team.coordinator?.tools).not.toContain("Edit");
+  expect(team.implementer?.tools).toContain("Edit");
+  for (const agent of Object.values(team)) {
     expect(agent).toMatchObject({ model: "inherit" });
     expect(agent.effort).toBeUndefined();
   }
