@@ -1,0 +1,50 @@
+import { Box, Text, useWindowSize } from "ink";
+import type { RunState } from "../../metrics/collector.ts";
+import { formatDuration } from "../../output/format.ts";
+import { ArchitecturePane } from "../components/ArchitecturePane.tsx";
+import { StatusBar } from "../components/StatusBar.tsx";
+
+const MIN_PANE_WIDTH = 40;
+const MIN_PANE_HEIGHT = 9;
+
+interface Props {
+  run: RunState;
+  now: number;
+  credential: string;
+  stopping: boolean;
+}
+
+export function RaceView({ run, now, credential, stopping }: Props) {
+  const { columns, rows } = useWindowSize();
+  const { info, metrics } = run;
+  const perRow = metrics.length > 1 && columns >= MIN_PANE_WIDTH * 2 ? 2 : 1;
+  const lines = Math.max(1, Math.ceil(metrics.length / perRow));
+  const height = Math.max(MIN_PANE_HEIGHT, Math.floor((rows - 2) / lines));
+  const width = Math.floor(columns / perRow);
+  return (
+    <Box flexDirection="column" height={rows} overflow="hidden">
+      <Box flexWrap="wrap" flexGrow={1} alignContent="flex-start" overflow="hidden">
+        {metrics.length === 0 && <Text> Preparing the project...</Text>}
+        {metrics.map((m) => (
+          <ArchitecturePane
+            key={m.id}
+            metrics={m}
+            maxTurns={info?.maxTurns ?? 0}
+            now={now}
+            width={width}
+            height={height}
+          />
+        ))}
+      </Box>
+      <StatusBar
+        items={[
+          formatDuration(now),
+          info && info.repeat > 1 ? `Trial ${run.trial}/${info.repeat}` : "",
+          info?.task ?? "",
+          info ? `${info.model} · ${credential}` : "",
+        ]}
+        keys={[["q", stopping ? "stopping..." : "quit"]]}
+      />
+    </Box>
+  );
+}

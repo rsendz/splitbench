@@ -1,0 +1,59 @@
+import { Box, Text, useWindowSize } from "ink";
+import { COST_NOTE } from "../../output/format.ts";
+import { winnerLines } from "../../output/report.ts";
+import type { ArchitectureId } from "../../types.ts";
+import { ComparisonTable } from "../components/ComparisonTable.tsx";
+import { Panel } from "../components/Panel.tsx";
+import { StatusBar } from "../components/StatusBar.tsx";
+import type { Finished } from "../store.ts";
+
+interface Props {
+  finished: Finished;
+  selected?: ArchitectureId;
+  message?: string;
+  canRerun: boolean;
+}
+
+export function ResultsView({ finished, selected, message, canRerun }: Props) {
+  const { columns } = useWindowSize();
+  const { result, directory } = finished;
+  const width = Math.min(columns, 92);
+  return (
+    <Box flexDirection="column">
+      <Panel title="splitbench results" width={width}>
+        <Box flexDirection="column" paddingY={1} gap={1}>
+          <Box flexDirection="column">
+            <Text bold>{result.task}</Text>
+            <Text>{result.description}</Text>
+            <Text dimColor>
+              {result.model}, {result.effort} effort
+              {result.repeat > 1 ? `, ${result.repeat} trials` : ""}
+            </Text>
+          </Box>
+          {result.stopped && <Text color="red">Stopped early. {result.stopped}</Text>}
+          <ComparisonTable result={result} selected={selected} />
+          <Box flexDirection="column">
+            {winnerLines(result).map(([label, value]) => (
+              <Text key={label}>
+                <Text dimColor>{label.padEnd(15)}</Text>
+                {value}
+              </Text>
+            ))}
+          </Box>
+          <Text dimColor>{COST_NOTE[result.credential]}</Text>
+          <Text wrap="truncate-start">{message ?? `Saved to ${directory}`}</Text>
+        </Box>
+      </Panel>
+      <StatusBar
+        items={[]}
+        keys={[
+          ["↑↓", "select"],
+          ["d", "details"],
+          ["e", "export"],
+          ...(canRerun ? ([["r", "run again"]] as [string, string][]) : []),
+          ["q", "quit"],
+        ]}
+      />
+    </Box>
+  );
+}
