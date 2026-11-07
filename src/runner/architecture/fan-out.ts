@@ -3,6 +3,8 @@ import { ROLES } from "../../sdk/agents.ts";
 import { commitAll, mergeFrom } from "../sandbox.ts";
 import type { ArchitectureRunner } from "./types.ts";
 
+/** With a single worker this would just be a slower pipeline. */
+const MIN_WORKERS = 2;
 const MAX_WORKERS = 3;
 /** The rest is held back so there is always something left to merge with. */
 const WORKER_SHARE = 0.75;
@@ -10,7 +12,7 @@ const WORKER_SHARE = 0.75;
 const plan = z.object({
   subtasks: z
     .array(z.object({ title: z.string(), instructions: z.string() }))
-    .min(1)
+    .min(MIN_WORKERS)
     .max(MAX_WORKERS),
 });
 
@@ -34,7 +36,7 @@ export const runFanOut: ArchitectureRunner = async ({
 
   emit({
     type: "phase",
-    phase: `Parallel (${subtasks.length} ${subtasks.length === 1 ? "agent" : "agents"})`,
+    phase: `Parallel (${subtasks.length} agents)`,
   });
   const budgetUsd = (remainingUsd() * WORKER_SHARE) / subtasks.length;
   const settled = await Promise.allSettled(

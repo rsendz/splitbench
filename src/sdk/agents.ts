@@ -50,11 +50,11 @@ export const ROLES = {
 
   splitter: role(
     READ,
-    `Several agents will work on this task at the same time, each in its own copy of the project, and their changes will be merged afterwards. Split the task into 1 to 3 subtasks for them.
+    `Several agents will work on this task at the same time, each in its own copy of the project, and their changes will be merged afterwards. Split the task into 2 or 3 subtasks for them.
 - Each subtask must stand on its own. Its agent sees only the original task and its own instructions, not the other agents' work.
 - Avoid having two subtasks edit the same lines.
 - When subtasks have to agree on something, such as a function name, spell it out in both.
-- If the task does not divide well, return a single subtask.`,
+- If the task has no natural seams, split off the tests, or a part that can be specified precisely.`,
   ),
   worker: role(
     [...WRITE, ...CHECK],
