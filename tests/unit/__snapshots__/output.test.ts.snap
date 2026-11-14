@@ -1,0 +1,39 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the Markdown report 1`] = `
+"# demo
+
+A demo
+
+Run \`run-1\`: claude-sonnet-5-5, high effort, in parallel.
+
+| Architecture | Score | Cost | Latency | Tokens | Status |
+| --- | --- | --- | --- | --- | --- |
+| **Single Agent** | 8.0 | $0.22 | 1m 51s | 38.9k | Finished |
+| Fan-Out | 4.0 | $0.0340 | 1m 51s | 38.9k | Timed out |
+
+| Criterion | Single Agent | Fan-Out |
+| --- | --- | --- |
+| validation | 2 | 2 |
+| tests_pass | 2 | 2 |
+
+Cost is what the same tokens would cost on the API. On a Claude plan they count toward your usage limits instead.
+"
+`;
+
+exports[`the text report 1`] = `
+"demo: A demo
+claude-sonnet-5-5, high effort, in parallel
+
+  Architecture  Score  Cost     Latency  Tokens
+--------------  -----  -------  -------  ------  ---------
+* Single Agent  8.0    $0.22    1m 51s   38.9k
+  Fan-Out       4.0    $0.0340  1m 51s   38.9k   Timed out
+
+Best accuracy: Single Agent (8.0)
+Best cost:     Single Agent ($0.22)
+Best speed:    Single Agent (1m 51s)
+Best tokens:   Single Agent (38.9k)
+
+Cost is what the same tokens would cost on the API. On a Claude plan they count toward your usage limits instead."
+`;
