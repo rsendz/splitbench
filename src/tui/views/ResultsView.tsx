@@ -1,5 +1,5 @@
 import { Box, Text, useWindowSize } from "ink";
-import { COST_NOTE } from "../../output/format.ts";
+import { COST_NOTE, displayPath } from "../../output/format.ts";
 import { winnerLines } from "../../output/report.ts";
 import type { ArchitectureId } from "../../types.ts";
 import { ComparisonTable } from "../components/ComparisonTable.tsx";
@@ -41,19 +41,21 @@ export function ResultsView({ finished, selected, message, canRerun }: Props) {
             ))}
           </Box>
           <Text dimColor>{COST_NOTE[result.credential]}</Text>
-          <Text wrap="truncate-start">{message ?? `Saved to ${directory}`}</Text>
+          <Text>{message ?? `Saved to ${displayPath(directory)}`}</Text>
         </Box>
       </Panel>
-      <StatusBar
-        items={[]}
-        keys={[
-          ["↑↓", "select"],
-          ["d", "details"],
-          ["e", "export"],
-          ...(canRerun ? ([["r", "run again"]] as [string, string][]) : []),
-          ["q", "quit"],
-        ]}
-      />
+      <Box width={width}>
+        <StatusBar
+          items={[]}
+          keys={[
+            ["↑↓", "select"],
+            ["d", "details"],
+            ["e", "export"],
+            ...(canRerun ? ([["r", "run again"]] as [string, string][]) : []),
+            ["q", "quit"],
+          ]}
+        />
+      </Box>
     </Box>
   );
 }

@@ -3,6 +3,7 @@ import { type ArchitectureMetrics, elapsedMs } from "../../metrics/collector.ts"
 import { formatDuration, STATUS_LABELS } from "../../output/format.ts";
 import { ARCHITECTURE_LABELS } from "../../types.ts";
 import { COLORS, statusColor } from "../theme.ts";
+import { Field } from "./Field.tsx";
 import { MetricsBar } from "./MetricsBar.tsx";
 import { Panel } from "./Panel.tsx";
 import { ProgressBar } from "./ProgressBar.tsx";
@@ -34,23 +35,16 @@ export function ArchitecturePane({ metrics, maxTurns, now, width, height }: Prop
         </Text>
         <Text>{formatDuration(elapsedMs(metrics, now))}</Text>
       </Box>
-      <Text wrap="truncate">
-        <Text dimColor>Phase </Text>
-        {finished ? grade : metrics.phase}
-      </Text>
+      <Field label="Phase">{finished ? grade : metrics.phase}</Field>
       <MetricsBar metrics={metrics} />
-      <Text wrap="truncate">
-        <Text dimColor>Tools </Text>
-        {tools}
-      </Text>
+      <Field label="Tools">{tools}</Field>
       <Box>
-        <Text dimColor>Turns </Text>
-        <Box width={8} flexShrink={0}>
-          <Text>
+        <Box width={16} flexShrink={0}>
+          <Field label="Turns">
             {metrics.turns}/{maxTurns}
-          </Text>
+          </Field>
         </Box>
-        <ProgressBar value={metrics.turns} max={maxTurns} width={width - 19} color={color} />
+        <ProgressBar value={metrics.turns} max={maxTurns} width={width - 20} color={color} />
       </Box>
       <Box flexGrow={1} flexDirection="column" justifyContent="flex-end" overflow="hidden">
         {metrics.error ? (

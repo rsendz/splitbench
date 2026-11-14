@@ -66,6 +66,8 @@ export interface BenchmarkResult {
   max_budget_usd: number;
   judged: boolean;
   judge_cost_usd: number;
+  /** The most each criterion can score. */
+  rubric_points: Record<string, number>;
   /** Set when the run ended before every trial had finished. */
   stopped?: string;
   results: Partial<Record<ArchitectureId, ArchitectureResult>>;

@@ -130,6 +130,7 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
       max_budget_usd: maxBudgetUsd,
       judged,
       judge_cost_usd: run.judgeCostUsd,
+      rubric_points: Object.fromEntries(testCase.rubric.criteria.map((c) => [c.name, c.points])),
       stopped: everything.signal.aborted ? stopFrom(everything.signal.reason).message : undefined,
       results,
       winner: pickWinners(results),

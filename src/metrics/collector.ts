@@ -92,6 +92,7 @@ function applyAgentEvent(m: ArchitectureMetrics, event: AgentEvent): Architectur
       return {
         ...m,
         turns: m.turns + 1,
+        phase: m.id === "hierarchical" ? hierarchicalPhase(event.agent) : m.phase,
         live: {
           ...m.live,
           [event.callId]: addUsage(m.live[event.callId] ?? NO_USAGE, event.estimate),
@@ -106,7 +107,7 @@ function applyAgentEvent(m: ArchitectureMetrics, event: AgentEvent): Architectur
     case "text":
       return { ...m, activity: log(m, event.agent, event.text) };
     case "subagent":
-      return { ...m, subagents: m.subagents + 1, phase: `${event.agent} working` };
+      return { ...m, subagents: m.subagents + 1 };
     case "call_end": {
       const { [event.callId]: estimate = NO_USAGE, ...live } = m.live;
       return {
@@ -118,6 +119,11 @@ function applyAgentEvent(m: ArchitectureMetrics, event: AgentEvent): Architectur
       };
     }
   }
+}
+
+/** Control moves back and forth here, so the phase follows whoever spoke last. */
+function hierarchicalPhase(agent: string): string {
+  return agent === "coordinator" ? "Coordinating" : `${agent} working`;
 }
 
 function log(m: ArchitectureMetrics, agent: string, text: string): Activity[] {

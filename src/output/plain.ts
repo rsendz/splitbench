@@ -23,7 +23,7 @@ export function plainReporter(verbose: boolean, print: (line: string) => void) {
     if (event.type === "graded") say(`Scored ${event.score}/10`);
     if (event.type === "end") {
       say(
-        `${STATUS_LABELS[event.status]} in ${formatDuration(elapsedMs(metrics, entry.at))}, ${formatCost(usageOf(metrics).costUsd)}${event.error ? `: ${event.error}` : ""}`,
+        `${STATUS_LABELS[event.status]} in ${formatDuration(elapsedMs(metrics, entry.at))}, ${formatCost(usageOf(metrics).costUsd)}${event.error && event.status !== "cancelled" ? `: ${event.error}` : ""}`,
       );
     }
   };

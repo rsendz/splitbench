@@ -1,5 +1,12 @@
+import path from "node:path";
 import type { ArchitectureMetrics } from "../metrics/collector.ts";
 import type { Credential } from "../types.ts";
+
+/** Relative when that is shorter to read, which it is inside the current directory. */
+export function displayPath(file: string): string {
+  const relative = path.relative(process.cwd(), file);
+  return relative.startsWith("..") ? file : `./${relative}`;
+}
 
 export function formatTokens(value: number): string {
   if (value < 1000) return String(Math.round(value));

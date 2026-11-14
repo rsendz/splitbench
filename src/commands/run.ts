@@ -1,6 +1,7 @@
 import { CREDENTIAL_LABELS, detectCredential } from "../auth.ts";
 import type { Config } from "../config.ts";
 import { loadTestCase } from "../eval/rubric.ts";
+import { displayPath } from "../output/format.ts";
 import { writeResult } from "../output/json-writer.ts";
 import { plainReporter } from "../output/plain.ts";
 import { textReport } from "../output/report.ts";
@@ -57,7 +58,7 @@ export async function runCommand(name: string, options: RunOptions): Promise<num
   const { result, directory } = benchmark;
   if (output) writeResult(output, result);
   if (options.tui) console.log(`${using}\n`);
-  console.log(`${textReport(result)}\n\nSaved to ${directory}`);
+  console.log(`${textReport(result)}\n\nSaved to ${displayPath(directory)}`);
   if (result.stopped) return 130;
   return Object.values(result.results).some((r) => r.successes > 0) ? 0 : 1;
 }

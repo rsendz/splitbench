@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { displayPath } from "../output/format.ts";
 import { rows } from "../output/report.ts";
 import type { Credential } from "../types.ts";
 import { useKeyboard } from "./hooks/useKeyboard.ts";
@@ -58,7 +59,7 @@ export function App({ store, onQuit, onRerun, onExport }: Props) {
       tab: () => move(1),
       d: () => setDetail(!detail),
       escape: () => setDetail(false),
-      e: () => setMessage(`Exported to ${onExport(finished)}`),
+      e: () => setMessage(`Exported to ${displayPath(onExport(finished))}`),
       r: () => onRerun?.(),
     }),
   });

@@ -7,7 +7,7 @@ interface Props {
 
 export function StatusBar({ items, keys }: Props) {
   return (
-    <Box paddingX={1} justifyContent="space-between" height={1}>
+    <Box paddingX={1} justifyContent="space-between" height={1} flexGrow={1}>
       <Text wrap="truncate">{items.filter(Boolean).join("  │  ")}</Text>
       <Box flexShrink={0} marginLeft={2} gap={2}>
         {keys.map(([key, action]) => (

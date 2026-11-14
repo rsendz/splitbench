@@ -1,7 +1,13 @@
 import path from "node:path";
 import { Box, Text, useWindowSize } from "ink";
 import type { ArchitectureMetrics } from "../../metrics/collector.ts";
-import { formatCost, formatDuration, formatTokens, STATUS_LABELS } from "../../output/format.ts";
+import {
+  displayPath,
+  formatCost,
+  formatDuration,
+  formatTokens,
+  STATUS_LABELS,
+} from "../../output/format.ts";
 import { ARCHITECTURE_LABELS, type ArchitectureId } from "../../types.ts";
 import { Panel } from "../components/Panel.tsx";
 import { StatusBar } from "../components/StatusBar.tsx";
@@ -30,7 +36,7 @@ export function DetailView({ finished, id, metrics, offset }: Props) {
             <Box flexDirection="column" flexShrink={0}>
               <Text>
                 <Text color={statusColor(trial.status)}>{STATUS_LABELS[trial.status]}</Text>
-                {`  ${trial.score}/10  ${formatCost(trial.cost_usd)}  ${formatDuration(trial.latency_seconds * 1000)}  ${trial.turns} turns  ${trial.subagents} subagents`}
+                {`  ${trial.score}/10  ${formatCost(trial.cost_usd)}  ${formatDuration(trial.latency_seconds * 1000)}  ${trial.turns} turns  ${trial.subagents} ${trial.subagents === 1 ? "subagent" : "subagents"}`}
               </Text>
               {trial.error && <Text color="red">{trial.error}</Text>}
               <Text>
@@ -46,7 +52,17 @@ export function DetailView({ finished, id, metrics, offset }: Props) {
             <Box flexDirection="column" flexShrink={0}>
               {criteria.map(([name, points]) => (
                 <Text key={name} wrap="truncate">
-                  <Text color={points > 0 ? "green" : "red"}>{String(points).padStart(4)} </Text>
+                  <Text
+                    color={
+                      points === 0
+                        ? "red"
+                        : points === finished.result.rubric_points[name]
+                          ? "green"
+                          : "yellow"
+                    }
+                  >
+                    {`${points}/${finished.result.rubric_points[name]}`.padStart(5)}{" "}
+                  </Text>
                   {name.padEnd(nameWidth)}{" "}
                   <Text dimColor>{lastLine(trial.rubric_details[name] ?? "")}</Text>
                 </Text>
@@ -63,7 +79,7 @@ export function DetailView({ finished, id, metrics, offset }: Props) {
         )}
       </Panel>
       <StatusBar
-        items={[trial ? path.join(finished.directory, trial.diff_file) : ""]}
+        items={[trial ? displayPath(path.join(finished.directory, trial.diff_file)) : ""]}
         keys={[
           ["←→", "switch"],
           ["↑↓", "scroll"],

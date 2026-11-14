@@ -31,7 +31,11 @@ export function rows({ results, winner }: BenchmarkResult): Row[] {
         id,
         label: ARCHITECTURE_LABELS[id],
         best: winner.overall === id,
-        score: `${r.score.toFixed(1)}${spread(r.spread.score.toFixed(1))}`,
+        // Runs that were cut off before grading have no score, which is not the same as a zero.
+        score:
+          Object.keys(r.rubric_scores).length === 0
+            ? "-"
+            : `${r.score.toFixed(1)}${spread(r.spread.score.toFixed(1))}`,
         cost: `${r.trials.some((t) => t.estimated) ? "~" : ""}${formatCost(r.cost_usd)}${spread(formatCost(r.spread.cost_usd))}`,
         latency: `${formatDuration(r.latency_seconds * 1000)}${spread(formatDuration(r.spread.latency_seconds * 1000))}`,
         tokens: `${formatTokens(r.total_tokens)}${spread(formatTokens(r.spread.total_tokens))}`,
