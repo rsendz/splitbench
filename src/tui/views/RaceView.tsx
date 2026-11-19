@@ -5,7 +5,8 @@ import { ArchitecturePane } from "../components/ArchitecturePane.tsx";
 import { StatusBar } from "../components/StatusBar.tsx";
 
 const MIN_PANE_WIDTH = 40;
-const MIN_PANE_HEIGHT = 9;
+/** Room for the status, phase and tokens. The rest is cut off first. */
+const MIN_PANE_HEIGHT = 5;
 
 interface Props {
   run: RunState;

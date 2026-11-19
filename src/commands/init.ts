@@ -62,6 +62,6 @@ export async function initCommand(): Promise<void> {
   fs.writeFileSync(file, `${JSON.stringify(testCase, null, 2)}\n`);
   console.log(`\nWrote ${name}.json. Run it with:\n\n  splitbench run ./${name}.json --judge\n`);
   console.log(
-    "The judge is the only check on the result so far. Hidden tests make a far better one.",
+    `${test ? "Your existing tests and the judge are" : "The judge is"} all that checks the result so far. Hidden tests would tell you much more.`,
   );
 }

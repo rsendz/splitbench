@@ -29,22 +29,25 @@ export function ArchitecturePane({ metrics, maxTurns, now, width, height }: Prop
   const grade = metrics.score === undefined ? "Grading" : `Scored ${metrics.score}/10`;
   return (
     <Panel title={ARCHITECTURE_LABELS[metrics.id]} color={color} width={width} height={height}>
-      <Box justifyContent="space-between">
-        <Text color={statusColor(metrics.status)} wrap="truncate">
-          ● {STATUS_LABELS[metrics.status]}
-        </Text>
-        <Text>{formatDuration(elapsedMs(metrics, now))}</Text>
-      </Box>
-      <Field label="Phase">{finished ? grade : metrics.phase}</Field>
-      <MetricsBar metrics={metrics} />
-      <Field label="Tools">{tools}</Field>
-      <Box>
-        <Box width={16} flexShrink={0}>
-          <Field label="Turns">
-            {metrics.turns}/{maxTurns}
-          </Field>
+      {/* Never shrinks, so a short pane loses lines from the bottom instead of overlapping them. */}
+      <Box flexDirection="column" flexShrink={0}>
+        <Box justifyContent="space-between">
+          <Text color={statusColor(metrics.status)} wrap="truncate">
+            ● {STATUS_LABELS[metrics.status]}
+          </Text>
+          <Text>{formatDuration(elapsedMs(metrics, now))}</Text>
         </Box>
-        <ProgressBar value={metrics.turns} max={maxTurns} width={width - 20} color={color} />
+        <Field label="Phase">{finished ? grade : metrics.phase}</Field>
+        <MetricsBar metrics={metrics} />
+        <Field label="Tools">{tools}</Field>
+        <Box>
+          <Box width={16} flexShrink={0}>
+            <Field label="Turns">
+              {metrics.turns}/{maxTurns}
+            </Field>
+          </Box>
+          <ProgressBar value={metrics.turns} max={maxTurns} width={width - 20} color={color} />
+        </Box>
       </Box>
       <Box flexGrow={1} flexDirection="column" justifyContent="flex-end" overflow="hidden">
         {metrics.error ? (

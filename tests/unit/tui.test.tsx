@@ -50,6 +50,15 @@ test("a pane shows what its architecture is doing", () => {
   expect(lastFrame()).toMatchSnapshot();
 });
 
+test("a short pane keeps its first lines", () => {
+  const metrics = events.reduce((m, e, i) => applyEvent(m, e, i * 1000), newMetrics("single"));
+  const { lastFrame } = render(
+    <ArchitecturePane metrics={metrics} maxTurns={50} now={83_000} width={50} height={6} />,
+  );
+  expect(lastFrame()?.split("\n")).toHaveLength(6);
+  for (const text of ["Running", "Phase", "Tokens", "Cost"]) expect(lastFrame()).toContain(text);
+});
+
 test("a pane shows why a run failed", () => {
   const metrics = applyEvent(
     newMetrics("single"),
