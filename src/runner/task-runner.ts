@@ -157,6 +157,8 @@ interface RunOptions extends BenchmarkOptions {
   timeoutSeconds: number;
 }
 
+type Grader = () => Promise<TrialResult>;
+
 class BenchmarkRun {
   judgeCostUsd = 0;
   /** The full model id, once an agent has reported it. */
@@ -173,24 +175,27 @@ class BenchmarkRun {
     for (let trial = 1; trial <= config.repeat; trial++) {
       if (trial > 1 && everything.signal.aborted) break;
       send({ at: now(), type: "trial", trial });
-      const record = async (id: ArchitectureId) => {
-        results.get(id)?.push(await this.trial(id, trial, base));
+      const record = async (grade: () => Promise<TrialResult>, id: ArchitectureId) => {
+        results.get(id)?.push(await grade());
       };
       if (config.parallel) {
-        await Promise.all(architectures.map(record));
+        // Grading runs test suites, which would slow down agents that are still working.
+        const graders = await Promise.all(architectures.map((id) => this.trial(id, trial, base)));
+        await Promise.all(architectures.map((id, i) => record(graders[i] as Grader, id)));
       } else {
         // Start with a different one each time, so none always goes first.
         const shift = (trial - 1) % architectures.length;
         for (const id of [...architectures.slice(shift), ...architectures.slice(0, shift)]) {
-          await record(id);
+          await record(await this.trial(id, trial, base), id);
         }
       }
     }
     return results;
   }
 
-  private async trial(id: ArchitectureId, trial: number, base: Workspace): Promise<TrialResult> {
-    const { root, directory, everything, send, now, testCase } = this.options;
+  /** Runs one architecture and returns the function that grades it. */
+  private async trial(id: ArchitectureId, trial: number, base: Workspace): Promise<Grader> {
+    const { root, directory, signal, send, now, testCase } = this.options;
     const name = `${id}-${trial}`;
     let metrics: ArchitectureMetrics = newMetrics(id);
     const emit = (event: ArchitectureEvent) => {
@@ -205,50 +210,57 @@ class BenchmarkRun {
     emit({ type: "end", status, error });
     this.model = metrics.model ?? this.model;
 
-    const diff = await getDiff(workspace);
-    const diffFile = `${name}.diff`;
-    await fs.writeFile(path.join(directory, diffFile), diff);
+    return async () => {
+      const diff = await getDiff(workspace);
+      const diffFile = `${name}.diff`;
+      await fs.writeFile(path.join(directory, diffFile), diff);
 
-    // Stopped runs are graded too: how far it got before the limit is worth knowing.
-    let score = 0;
-    let criteria: { name: string; points: number; detail: string }[] = [];
-    if (!everything.signal.aborted) {
-      try {
-        const graded = await grade({
-          testCase,
-          workspace,
-          root,
-          name,
-          signal: everything.signal,
-          judge: this.judgeFor(name, diff),
-        });
-        ({ score, criteria } = graded);
-        emit({ type: "graded", score });
-      } catch (reason) {
-        if (!everything.signal.aborted) throw reason;
+      // Stopped runs are graded too: how far it got before the limit is worth knowing.
+      let score = 0;
+      let judgeError: string | undefined;
+      let criteria: { name: string; points: number; detail: string }[] = [];
+      // Checks cost nothing, so a plan limit does not stop them. The judge fails then, which only
+      // leaves its criteria out.
+      if (!signal.aborted) {
+        emit({ type: "grading" });
+        try {
+          const graded = await grade({
+            testCase,
+            workspace,
+            root,
+            name,
+            signal,
+            judge: this.judgeFor(name, diff),
+          });
+          ({ score, criteria, judgeError } = graded);
+          emit({ type: "graded", score });
+        } catch (reason) {
+          if (!signal.aborted) throw reason;
+        }
       }
-    }
 
-    const usage = usageOf(metrics);
-    return {
-      trial,
-      status,
-      error,
-      score,
-      cost_usd: usage.costUsd,
-      estimated: isEstimate(metrics),
-      latency_seconds: ((metrics.endedAt ?? 0) - (metrics.startedAt ?? 0)) / 1000,
-      total_tokens: totalTokens(usage),
-      input_tokens: tokensIn(usage),
-      cache_read_tokens: usage.cacheReadTokens,
-      cache_write_tokens: usage.cacheWriteTokens,
-      output_tokens: usage.outputTokens,
-      turns: metrics.turns,
-      subagents: metrics.subagents,
-      tool_calls: metrics.toolCalls,
-      rubric_scores: Object.fromEntries(criteria.map((c) => [c.name, c.points])),
-      rubric_details: Object.fromEntries(criteria.map((c) => [c.name, c.detail])),
-      diff_file: diffFile,
+      const usage = usageOf(metrics);
+      return {
+        trial,
+        status,
+        error,
+        score,
+        cost_usd: usage.costUsd,
+        estimated: isEstimate(metrics),
+        latency_seconds: ((metrics.endedAt ?? 0) - (metrics.startedAt ?? 0)) / 1000,
+        total_tokens: totalTokens(usage),
+        input_tokens: tokensIn(usage),
+        cache_read_tokens: usage.cacheReadTokens,
+        cache_write_tokens: usage.cacheWriteTokens,
+        output_tokens: usage.outputTokens,
+        turns: metrics.turns,
+        subagents: metrics.subagents,
+        tool_calls: metrics.toolCalls,
+        rubric_scores: Object.fromEntries(criteria.map((c) => [c.name, c.points])),
+        rubric_details: Object.fromEntries(criteria.map((c) => [c.name, c.detail])),
+        judge_error: judgeError,
+        diff_file: diffFile,
+      };
     };
   }
 

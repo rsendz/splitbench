@@ -39,6 +39,7 @@ export function DetailView({ finished, id, metrics, offset }: Props) {
                 {`  ${trial.score}/10  ${formatCost(trial.cost_usd)}  ${formatDuration(trial.latency_seconds * 1000)}  ${trial.turns} turns  ${trial.subagents} ${trial.subagents === 1 ? "subagent" : "subagents"}`}
               </Text>
               {trial.error && <Text color="red">{trial.error}</Text>}
+              {trial.judge_error && <Text color="red">The judge failed: {trial.judge_error}</Text>}
               <Text>
                 {formatTokens(trial.input_tokens)} in ({formatTokens(trial.cache_read_tokens)} from
                 cache) / {formatTokens(trial.output_tokens)} out

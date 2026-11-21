@@ -22,6 +22,8 @@ export interface TrialResult {
   tool_calls: Record<string, number>;
   rubric_scores: Record<string, number>;
   rubric_details: Record<string, string>;
+  /** Set when the judge failed, which leaves its criteria out of the score. */
+  judge_error?: string;
   diff_file: string;
 }
 

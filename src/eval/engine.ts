@@ -17,6 +17,8 @@ export interface Grade {
   /** Out of 10, over the criteria that were checked. */
   score: number;
   criteria: CriterionScore[];
+  /** Why the judge's criteria are missing from the score. */
+  judgeError?: string;
 }
 
 export interface GradeOptions {
@@ -33,7 +35,17 @@ export async function grade(options: GradeOptions): Promise<Grade> {
   const { testCase, workspace, root, name, signal, judge } = options;
   const all = testCase.rubric.criteria;
   const judged = all.filter((c) => c.check === "judge");
-  const verdicts = judge && judged.length > 0 ? await judge(judged, workspace) : undefined;
+  let verdicts: Map<string, JudgeScore> | undefined;
+  let judgeError: string | undefined;
+  if (judge && judged.length > 0) {
+    try {
+      verdicts = await judge(judged, workspace);
+    } catch (error) {
+      // The agents' work is already paid for, so the other checks still count.
+      judgeError = (error as Error).message;
+    }
+  }
+  signal.throwIfAborted();
   const changed = await changedFiles(workspace);
 
   // Hidden tests go into a copy, on top of whatever the agent did to the originals.
@@ -59,7 +71,7 @@ export async function grade(options: GradeOptions): Promise<Grade> {
     signal.throwIfAborted();
     criteria.push({ name, max, points: passed ? max : 0, detail });
   }
-  return { score: toScore(criteria), criteria };
+  return { score: toScore(criteria), criteria, judgeError };
 }
 
 export function toScore(criteria: CriterionScore[]): number {

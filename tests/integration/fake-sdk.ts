@@ -21,12 +21,14 @@ export interface FakeResult {
   /** Never finishes unless it is interrupted. */
   hang?: boolean;
   throws?: string;
+  /** Dies after its messages, without a result. */
+  crash?: string;
 }
 
 let nextId = 0;
 
 /** Stands in for `query()`, including how it behaves when interrupted. */
-export function fakeQuery(script: Script, calls: FakeCall[]) {
+export function fakeQuery(script: Script, calls: FakeCall[], account: object = {}) {
   return ({ prompt, options }: FakeCall) => {
     calls.push({ prompt, options });
     let interrupt = () => {};
@@ -67,6 +69,7 @@ export function fakeQuery(script: Script, calls: FakeCall[]) {
         await new Promise((resolve) => setImmediate(resolve));
       }
       yield* reply.messages ?? [];
+      if (reply.crash) throw new Error(reply.crash);
       const cost = reply.costUsd ?? 0.01;
       if (reply.hang) {
         await interrupted;
@@ -81,7 +84,7 @@ export function fakeQuery(script: Script, calls: FakeCall[]) {
     return Object.assign(stream(), {
       interrupt: async () => interrupt(),
       close: () => {},
-      accountInfo: async () => ({}),
+      accountInfo: async () => account,
     });
   };
 }

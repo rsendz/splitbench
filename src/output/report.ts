@@ -46,11 +46,19 @@ export function rows({ results, winner }: BenchmarkResult): Row[] {
 
 function note(r: ArchitectureResult): string {
   if (r.trials.length === 0) return "Did not run";
+  const notes: string[] = [];
   const failed = r.trials.filter((t) => t.status !== "success");
   const [first] = failed;
-  if (!first) return "";
-  if (r.trials.length === 1) return STATUS_LABELS[first.status];
-  return `${failed.length} of ${r.trials.length} did not finish`;
+  if (first) {
+    notes.push(
+      r.trials.length === 1
+        ? STATUS_LABELS[first.status]
+        : `${failed.length} of ${r.trials.length} did not finish`,
+    );
+  }
+  // Its score is over fewer criteria than the others, so say so.
+  if (r.trials.some((t) => t.judge_error)) notes.push("Not judged");
+  return notes.join(", ");
 }
 
 export const HEADERS = ["Architecture", "Score", "Cost", "Latency", "Tokens"] as const;

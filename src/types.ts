@@ -69,6 +69,7 @@ export type ArchitectureEvent =
   | AgentEvent
   | { type: "start" }
   | { type: "end"; status: RunStatus; error?: string }
+  | { type: "grading" }
   | { type: "graded"; score: number };
 
 export interface RunInfo {

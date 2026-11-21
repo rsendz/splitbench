@@ -249,6 +249,82 @@ test.each([
   }
 });
 
+test("nothing is graded until every agent has stopped", async () => {
+  const order: string[] = [];
+  await bench(["single", "pipeline"], {
+    onEvent: (e) => {
+      if (e.type === "arch" && ["end", "grading"].includes(e.event.type)) order.push(e.event.type);
+    },
+    script: () => ({}),
+  });
+  expect(order).toEqual(["end", "end", "grading", "grading"]);
+});
+
+test("work that finished before a plan limit is still graded", async () => {
+  let finished = () => {};
+  const singleIsDone = new Promise<void>((resolve) => {
+    finished = resolve;
+  });
+  const { result } = await bench(["single", "hierarchical"], {
+    onEvent: (e) => {
+      if (e.type === "arch" && e.arch === "single" && e.event.type === "end") finished();
+    },
+    script: async (call) => {
+      if (roleOf(call) === "single") {
+        await write(call, "done.txt", "x");
+        return {};
+      }
+      await singleIsDone;
+      const rate_limit_info = { status: "rejected" };
+      return { hang: true, messages: [{ type: "rate_limit_event", rate_limit_info }] };
+    },
+  });
+  expect(result.stopped).toMatch(/usage limit/);
+  expect(result.results.single).toMatchObject({ score: 10, trials: [{ status: "success" }] });
+});
+
+test("a failing judge does not lose the run", async () => {
+  const { result } = await bench("single", {
+    judge: true,
+    criteria: [
+      { name: "done", description: "", points: 1, check: "diff", must_change: ["done.txt"] },
+      { name: "quality", description: "Tidy", points: 1, check: "judge" },
+    ],
+    script: async (call) => {
+      if (roleOf(call) === "judge") return { output: { scores: [] } };
+      await write(call, "done.txt", "x");
+      return {};
+    },
+  });
+  expect(result.results.single).toMatchObject({
+    score: 10,
+    rubric_scores: { done: 1 },
+    trials: [{ status: "success", judge_error: expect.stringContaining("quality") }],
+  });
+});
+
+test("a crash midway still counts what it had spent", async () => {
+  const { result } = await bench("single", {
+    script: () => ({
+      messages: [
+        {
+          type: "assistant",
+          parent_tool_use_id: null,
+          message: {
+            id: "big",
+            model: "claude-haiku-5-5",
+            content: [],
+            usage: { input_tokens: 1e6 },
+          },
+        },
+      ],
+      crash: "killed",
+    }),
+  });
+  expect(result.results.single?.trials[0]).toMatchObject({ status: "error", estimated: true });
+  expect(result.results.single?.cost_usd).toBeCloseTo(0.1, 2);
+});
+
 test("overage goes ahead when allowed", async () => {
   const { result } = await bench("single", {
     allowOverage: true,

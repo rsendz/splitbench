@@ -26,7 +26,8 @@ export function ArchitecturePane({ metrics, maxTurns, now, width, height }: Prop
     .map(([name, count]) => `${name}(${count})`)
     .join(" ");
   const finished = metrics.endedAt !== undefined;
-  const grade = metrics.score === undefined ? "Grading" : `Scored ${metrics.score}/10`;
+  const waiting = metrics.grading ? "Grading" : "Waiting to be graded";
+  const grade = metrics.score === undefined ? waiting : `Scored ${metrics.score}/10`;
   return (
     <Panel title={ARCHITECTURE_LABELS[metrics.id]} color={color} width={width} height={height}>
       {/* Never shrinks, so a short pane loses lines from the bottom instead of overlapping them. */}

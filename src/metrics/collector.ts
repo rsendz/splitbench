@@ -31,6 +31,7 @@ export interface ArchitectureMetrics {
   activity: Activity[];
   startedAt?: number;
   endedAt?: number;
+  grading?: boolean;
   score?: number;
   error?: string;
   model?: string;
@@ -77,6 +78,8 @@ export function applyEvent(
       return { ...m, status: "running", startedAt: at };
     case "end":
       return { ...m, status: event.status, error: event.error, endedAt: at };
+    case "grading":
+      return { ...m, grading: true };
     case "graded":
       return { ...m, score: event.score };
     default:

@@ -101,6 +101,7 @@ export async function callAgent<T>(session: Session, call: AgentCall<T>): Promis
 
   let result: SDKResultMessage | undefined;
   let model: string | undefined;
+  let estimatedUsd = 0;
   try {
     result = await consume(stream, {
       session,
@@ -110,6 +111,9 @@ export async function callAgent<T>(session: Session, call: AgentCall<T>): Promis
       onModel: (name) => {
         model = name;
       },
+      onEstimate: (usage) => {
+        estimatedUsd += usage.costUsd;
+      },
     });
   } catch (error) {
     if (!stopped) throw error;
@@ -117,7 +121,7 @@ export async function callAgent<T>(session: Session, call: AgentCall<T>): Promis
     clearTimeout(graceTimer);
     signal.removeEventListener("abort", onAbort);
     const usage = result ? usageFrom(result) : null;
-    allowance.spentUsd += usage?.costUsd ?? 0;
+    allowance.spentUsd += usage?.costUsd ?? estimatedUsd;
     emit({ type: "call_end", callId, usage, model });
     stream.close();
   }
@@ -206,10 +210,11 @@ interface StreamContext {
   agent: string;
   stop: (reason: Stop) => void;
   onModel: (model: string) => void;
+  onEstimate: (usage: Usage) => void;
 }
 
 async function consume(stream: Query, ctx: StreamContext): Promise<SDKResultMessage | undefined> {
-  const { session, callId, agent, stop, onModel } = ctx;
+  const { session, callId, agent, stop, onModel, onEstimate } = ctx;
   const { allowance, emit } = session;
   const seen = new Set<string>();
   const subagents = new Map<string, string>();
@@ -239,7 +244,9 @@ async function consume(stream: Query, ctx: StreamContext): Promise<SDKResultMess
         if (!seen.has(body.id)) {
           seen.add(body.id);
           allowance.turns++;
-          emit({ type: "turn", callId, agent: speaker, estimate: estimate(body) });
+          const usage = estimate(body);
+          onEstimate(usage);
+          emit({ type: "turn", callId, agent: speaker, estimate: usage });
           if (allowance.turns > allowance.maxTurns) stop(turnLimit(allowance));
         }
         for (const block of body.content) {
