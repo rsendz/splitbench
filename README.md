@@ -43,7 +43,7 @@ says which one is in use.
 
 A full run is four agents working at once, which can take a real bite out of a
 plan's five hour window. When the limit is reached, splitbench stops, saves
-what it has, and tells you when the limit resets. It also stops before a plan
+and grades what it has, and tells you when the limit resets. It also stops before a plan
 starts billing for extra usage, unless you pass `--allow-overage`.
 
 Anthropic recommends API keys for anything built on the SDK, and does not let
@@ -205,6 +205,10 @@ copied for each architecture, and is not part of anyone's time.
 | `grep` | `pattern` matches in one of `files`. Set `absent` to require that it doesn't. |
 | `diff` | something changed in each of `must_change` and nothing in `must_not_change`. |
 | `judge` | A model gives 0 to `points`, without being told whose work it is reading. Left out of the score unless you pass `--judge`. |
+
+Grading starts once every agent has stopped, so it cannot slow down one that is
+still working. If the judge fails, its criteria are left out and the result is
+marked "Not judged".
 
 **Prefer hidden tests.** The files in `hidden_tests` are copied over the
 finished project before grading, so agents can neither see them nor get past
