@@ -1,0 +1,107 @@
+{
+  "name": "fix-root-causes",
+  "description": "Trace four bug reports to their causes",
+  "task_prompt": "Support has passed on four bug reports:\n\n1. Refunds for some orders imported from the old shop crash with \"Cannot read properties of undefined (reading 'restockingFee')\". Order 1187, for product 0042, is one of them.\n2. An invoice for three products at $10.00 each with a $10.00 discount has lines that add up to $20.01, but a total of $20.00.\n3. After a wholesale customer gets a quote, everyone else sees wholesale prices until we restart.\n4. The sales report for March is missing the orders placed on the evening of the 31st.\n\nFind out what causes each of them and fix that, so it cannot go wrong anywhere else for the same reason. Keep the public API as it is, and add tests that would have caught the bugs.",
+  "target_dir": "../fixtures/shop/project",
+  "test_command": "npm test",
+  "hidden_tests": "../fixtures/shop/hidden",
+  "rubric": {
+    "criteria": [
+      {
+        "name": "import_reported",
+        "description": "Orders from the old shop can be refunded",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^import reported' hidden/shop.test.js"
+      },
+      {
+        "name": "import_elsewhere",
+        "description": "Nothing else in an import is mangled",
+        "points": 2,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^import elsewhere' hidden/shop.test.js"
+      },
+      {
+        "name": "split_reported",
+        "description": "The lines of an invoice add up",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^split reported' hidden/shop.test.js"
+      },
+      {
+        "name": "split_elsewhere",
+        "description": "Refunds and deliveries add up too",
+        "points": 2,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^split elsewhere' hidden/shop.test.js"
+      },
+      {
+        "name": "catalog_reported",
+        "description": "A wholesale quote does not change prices",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^catalog reported' hidden/shop.test.js"
+      },
+      {
+        "name": "catalog_elsewhere",
+        "description": "Packing an order twice gives the same list",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^catalog elsewhere' hidden/shop.test.js"
+      },
+      {
+        "name": "catalog_guarded",
+        "description": "Callers cannot change what is cached",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^catalog guarded' hidden/shop.test.js"
+      },
+      {
+        "name": "month_reported",
+        "description": "The last day of a month is in the report",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^month reported' hidden/shop.test.js"
+      },
+      {
+        "name": "month_elsewhere",
+        "description": "Statements and promotions are right too, and the next month stays out",
+        "points": 2,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^month elsewhere' hidden/shop.test.js"
+      },
+      {
+        "name": "still_cached",
+        "description": "Products are still only fetched once",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^catalog still works' hidden/shop.test.js"
+      },
+      {
+        "name": "tests_pass",
+        "description": "The original tests still pass",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test test/shop.test.js"
+      },
+      {
+        "name": "tests_added",
+        "description": "Tests were added or extended",
+        "points": 1,
+        "check": "diff",
+        "must_change": [
+          "test/**"
+        ]
+      },
+      {
+        "name": "code_quality",
+        "description": "The change is clear, minimal, and in keeping with the surrounding code",
+        "points": 2,
+        "check": "judge"
+      }
+    ],
+    "total_points": 17
+  },
+  "timeout_seconds": 900,
+  "max_budget_usd": 3.0
+}

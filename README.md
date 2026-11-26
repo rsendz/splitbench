@@ -146,6 +146,7 @@ override the file, and options override both.
 | `add-input-validation` | Validate email and password on an Express signup endpoint |
 | `add-error-handling` | Turn Express's HTML error pages into proper JSON errors |
 | `fix-async-bug` | Find and fix race conditions in an inventory service |
+| `fix-root-causes` | Trace four bug reports in a small shop to their shared causes |
 | `refactor-to-typescript` | Convert a JavaScript module to strict TypeScript |
 | `add-test-coverage` | Write tests for a module, graded by how many deliberately broken versions they catch |
 | `extract-component` | Move part of a React component into its own file without changing the output |

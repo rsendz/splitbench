@@ -32,9 +32,12 @@ describe.each(builtInCases())("$name", (testCase) => {
       if (file) await fs.rm(path.join(workspace.dir, file));
     }
     await fs.rm(deleted, { force: true });
-    // Two of the cases only ask for tests to exist, which has nothing to do with the solution.
+    // Some of the cases only ask for tests to exist, which has nothing to do with the solution.
     const needsTests = testCase.rubric.criteria.some((c) => c.name === "tests_added");
-    if (needsTests) await fs.writeFile(path.join(workspace.dir, "test", "new.test.js"), "");
+    if (needsTests) {
+      await fs.mkdir(path.join(workspace.dir, "test"), { recursive: true });
+      await fs.writeFile(path.join(workspace.dir, "test", "new.test.js"), "");
+    }
 
     const { criteria, score } = await grade({ testCase, workspace, root, name: "solved", signal });
     expect(criteria.filter((c) => c.points < c.max)).toEqual([]);
