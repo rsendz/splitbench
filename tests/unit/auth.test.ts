@@ -29,6 +29,8 @@ test("drops API keys for --auth plan and session variables always", () => {
     CLAUDE_CODE_USE_BEDROCK: "1",
   });
   const env = agentEnv({ usePlan: true }, source);
+  // Without this the SDK tells agents how much of the budget is left.
+  expect(env).toHaveProperty("CLAUDE_CODE_DISABLE_ATTACHMENTS", "1");
   expect(env).not.toHaveProperty("ANTHROPIC_API_KEY");
   expect(env).not.toHaveProperty("CLAUDECODE");
   expect(env).not.toHaveProperty("CLAUDE_CODE_SESSION_ID");

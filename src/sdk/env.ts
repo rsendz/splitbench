@@ -24,6 +24,9 @@ export function agentEnv(
     CLAUDE_AGENT_SDK_CLIENT_APP: `splitbench/${VERSION}`,
     // Memories from past sessions would leak into the benchmark.
     CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1",
+    // Agents would be told how much of the budget is left, and some misread that
+    // and give up. The budget itself is still enforced.
+    CLAUDE_CODE_DISABLE_ATTACHMENTS: "1",
     // Otherwise side calls such as title generation show up in the token counts.
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
   };
