@@ -24,6 +24,8 @@ export interface TrialResult {
   rubric_details: Record<string, string>;
   /** Set when the judge failed, which leaves its criteria out of the score. */
   judge_error?: string;
+  /** Set when the computer slept during the trial, which makes its numbers meaningless. */
+  slept_seconds?: number;
   diff_file: string;
 }
 

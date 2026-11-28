@@ -58,6 +58,7 @@ function note(r: ArchitectureResult): string {
   }
   // Its score is over fewer criteria than the others, so say so.
   if (r.trials.some((t) => t.judge_error)) notes.push("Not judged");
+  if (r.trials.some((t) => t.slept_seconds)) notes.push("Computer slept");
   return notes.join(", ");
 }
 
@@ -97,6 +98,7 @@ function subtitle(result: BenchmarkResult): string {
 
 /** What stays in the terminal once the UI closes, and all that --no-tui prints. */
 export function textReport(result: BenchmarkResult): string {
+  const slept = Object.values(result.results).some((r) => r.trials.some((t) => t.slept_seconds));
   const body = rows(result).map((r) => [
     `${r.best ? "* " : "  "}${r.label}`,
     r.score,
@@ -109,6 +111,7 @@ export function textReport(result: BenchmarkResult): string {
     `${result.task}: ${result.description}`,
     subtitle(result),
     ...(result.stopped ? ["", `Stopped early. ${result.stopped}`] : []),
+    ...(slept ? ["", "The computer slept during this run. Do it again before trusting it."] : []),
     "",
     table(["  Architecture", "Score", "Cost", "Latency", "Tokens", ""], body),
     "",

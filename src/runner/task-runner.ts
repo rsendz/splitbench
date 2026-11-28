@@ -14,6 +14,7 @@ import {
 } from "../metrics/collector.ts";
 import type { BenchmarkResult, TrialResult } from "../metrics/types.ts";
 import { EventLog } from "../output/event-log.ts";
+import { formatDuration } from "../output/format.ts";
 import { EVENTS_FILE, RESULT_FILE, writeResult } from "../output/json-writer.ts";
 import { PACKAGE_ROOT, realPath, VERSION } from "../paths.ts";
 import { agentEnv } from "../sdk/env.ts";
@@ -35,6 +36,7 @@ import { runSingle } from "./architecture/single.ts";
 import type { ArchitectureRunner } from "./architecture/types.ts";
 import type { Boundary } from "./isolation.ts";
 import { getDiff, RunRoot, type Workspace } from "./sandbox.ts";
+import { keepAwake, SleepWatch } from "./sleep.ts";
 
 const RUNNERS: Record<ArchitectureId, ArchitectureRunner> = {
   single: runSingle,
@@ -79,6 +81,14 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
     options.onEvent(entry);
   };
   const now = () => Date.now() - started.getTime();
+  const letSleep = keepAwake();
+  const sleep = new SleepWatch((ms) =>
+    send({
+      at: now(),
+      type: "notice",
+      message: `The computer slept for ${formatDuration(ms)}. Do not trust results from this trial`,
+    }),
+  );
   const maxBudgetUsd = config.maxBudgetUsd ?? testCase.max_budget_usd;
   const run = new BenchmarkRun({
     ...options,
@@ -87,6 +97,7 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
     everything,
     now,
     send,
+    sleep,
     maxBudgetUsd,
     timeoutSeconds: config.timeoutSeconds ?? testCase.timeout_seconds,
   });
@@ -140,6 +151,8 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
     return { result, directory };
   } finally {
     signal.removeEventListener("abort", onAbort);
+    sleep.stop();
+    letSleep();
     log.close();
     if (config.keepWorkspaces)
       options.onEvent({ at: now(), type: "notice", message: `Workspaces kept in ${root.dir}` });
@@ -153,6 +166,7 @@ interface RunOptions extends BenchmarkOptions {
   everything: AbortController;
   now: () => number;
   send: (entry: LoggedEvent) => void;
+  sleep: SleepWatch;
   maxBudgetUsd: number;
   timeoutSeconds: number;
 }
@@ -195,7 +209,7 @@ class BenchmarkRun {
 
   /** Runs one architecture and returns the function that grades it. */
   private async trial(id: ArchitectureId, trial: number, base: Workspace): Promise<Grader> {
-    const { root, directory, signal, send, now, testCase } = this.options;
+    const { root, directory, signal, send, sleep, now, testCase } = this.options;
     const name = `${id}-${trial}`;
     let metrics: ArchitectureMetrics = newMetrics(id);
     const emit = (event: ArchitectureEvent) => {
@@ -205,6 +219,7 @@ class BenchmarkRun {
     };
 
     const workspace = await root.clone(base, name);
+    const sleptBefore = sleep.sleptMs();
     emit({ type: "start" });
     const { status, error } = await this.runArchitecture(id, name, workspace, emit);
     emit({ type: "end", status, error });
@@ -240,6 +255,7 @@ class BenchmarkRun {
       }
 
       const usage = usageOf(metrics);
+      const sleptMs = sleep.sleptMs() - sleptBefore;
       return {
         trial,
         status,
@@ -259,6 +275,7 @@ class BenchmarkRun {
         rubric_scores: Object.fromEntries(criteria.map((c) => [c.name, c.points])),
         rubric_details: Object.fromEntries(criteria.map((c) => [c.name, c.detail])),
         judge_error: judgeError,
+        slept_seconds: sleptMs > 0 ? sleptMs / 1000 : undefined,
         diff_file: diffFile,
       };
     };

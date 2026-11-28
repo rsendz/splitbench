@@ -108,3 +108,11 @@ test("plain output covers the milestones, and tool calls when verbose", () => {
   expect(run(false)).not.toContain("a.js");
   expect(run(true)).toContain("Read a.js");
 });
+
+test("a run during which the computer slept says so", () => {
+  const single = summarize([mockTrial({ slept_seconds: 600 }), mockTrial()]);
+  const report = textReport(mockResult({ results: { single } }));
+  expect(report).toMatch(/Single Agent .*Computer slept/);
+  expect(report).toContain("The computer slept during this run.");
+  expect(textReport(mockResult())).not.toContain("slept");
+});
