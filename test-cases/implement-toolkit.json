@@ -1,0 +1,135 @@
+{
+  "name": "implement-toolkit",
+  "description": "Implement three unrelated modules from their specs",
+  "task_prompt": "The modules in src are documented but not implemented. Implement parseCsv and formatCsv in src/csv.js, nextRun in src/cron.js, and compare and satisfies in src/semver.js.\n\nThe comment above each function is its spec. Follow it exactly, edge cases included. The modules do not depend on each other. Do not add dependencies or change the exports, and keep the comments.\n\nAdd tests for each module, using node:test.",
+  "target_dir": "../fixtures/toolkit/project",
+  "test_command": "npm test",
+  "hidden_tests": "../fixtures/toolkit/hidden",
+  "rubric": {
+    "criteria": [
+      {
+        "name": "csv_basics",
+        "description": "CSV rows, line endings and options",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^basics' hidden/csv-parse.test.js"
+      },
+      {
+        "name": "csv_fields",
+        "description": "CSV quotes, spaces and missing values",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^fields' hidden/csv-parse.test.js"
+      },
+      {
+        "name": "csv_errors",
+        "description": "CSV errors report the right line",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^errors' hidden/csv-parse.test.js"
+      },
+      {
+        "name": "csv_format",
+        "description": "Writes CSV that parses back, quoting only what needs it",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^(writes|quotes|survives)' hidden/csv-format.test.js"
+      },
+      {
+        "name": "cron_times",
+        "description": "Cron times are strictly after, on whole minutes",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^times' hidden/cron.test.js"
+      },
+      {
+        "name": "cron_fields",
+        "description": "Cron lists, ranges, steps and names",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^fields' hidden/cron.test.js"
+      },
+      {
+        "name": "cron_days",
+        "description": "Cron day of month and day of week combine correctly",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^days' hidden/cron.test.js"
+      },
+      {
+        "name": "cron_calendar",
+        "description": "Cron leap years and dates that never come",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^calendar' hidden/cron.test.js"
+      },
+      {
+        "name": "cron_errors",
+        "description": "Malformed cron expressions are rejected",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^errors' hidden/cron.test.js"
+      },
+      {
+        "name": "semver_compare",
+        "description": "Versions are ordered, invalid ones rejected",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^compare' hidden/semver.test.js"
+      },
+      {
+        "name": "semver_operators",
+        "description": "Range operators on full and partial versions",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^operators' hidden/semver.test.js"
+      },
+      {
+        "name": "semver_shorthands",
+        "description": "Tilde, caret and hyphen ranges",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^shorthands' hidden/semver.test.js"
+      },
+      {
+        "name": "semver_sets",
+        "description": "Combined and alternative ranges",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^sets' hidden/semver.test.js"
+      },
+      {
+        "name": "semver_prereleases",
+        "description": "Prereleases only match when asked for",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^prereleases' hidden/semver.test.js"
+      },
+      {
+        "name": "semver_errors",
+        "description": "Invalid ranges are rejected",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^ranges' hidden/semver.test.js"
+      },
+      {
+        "name": "tests_added",
+        "description": "Tests were added",
+        "points": 1,
+        "check": "diff",
+        "must_change": [
+          "**/*.test.*"
+        ]
+      },
+      {
+        "name": "code_quality",
+        "description": "The code is clear and no more complicated than the rules require",
+        "points": 2,
+        "check": "judge"
+      }
+    ],
+    "total_points": 18
+  },
+  "timeout_seconds": 900,
+  "max_budget_usd": 3.0
+}
