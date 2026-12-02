@@ -1,4 +1,4 @@
-import { mean } from "../metrics/aggregator.ts";
+import { mean, TIE_POINTS } from "../metrics/aggregator.ts";
 import type { ArchitectureResult, BenchmarkResult } from "../metrics/types.ts";
 import { ARCHITECTURE_LABELS, type ArchitectureId } from "../types.ts";
 import { COST_NOTE, formatCost, formatDuration, formatTokens, STATUS_LABELS } from "./format.ts";
@@ -14,15 +14,19 @@ export interface Row {
   note: string;
 }
 
-/** Best first. Architectures that did not finish go last. */
+/** The winner first, then by score. Architectures that did not finish go last. */
 export function rows({ results, winner }: BenchmarkResult): Row[] {
   const entries = Object.entries(results) as [ArchitectureId, ArchitectureResult][];
+  const winnerResult = winner.overall && results[winner.overall];
   const finished = (r: ArchitectureResult) =>
     r.trials.length > 0 && r.successes === r.trials.length;
   return entries
     .toSorted(
       ([, a], [, b]) =>
-        Number(finished(b)) - Number(finished(a)) || b.score - a.score || a.cost_usd - b.cost_usd,
+        Number(finished(b)) - Number(finished(a)) ||
+        Number(b === winnerResult) - Number(a === winnerResult) ||
+        b.score - a.score ||
+        a.cost_usd - b.cost_usd,
     )
     .map(([id, r]) => {
       const repeated = r.trials.length > 1;
@@ -77,6 +81,13 @@ export function winnerLines({ winner, results }: BenchmarkResult): [string, stri
   ];
 }
 
+/** Why the star is where it is, when the score alone did not decide. */
+export function tieNote({ winner }: BenchmarkResult): string | undefined {
+  if (!winner.overall || !winner.tied) return undefined;
+  const names = winner.tied.map((id) => ARCHITECTURE_LABELS[id]);
+  return `Scores within ${TIE_POINTS} are a tie: ${names.join(", ")}. The cheapest of them wins.`;
+}
+
 function table(header: string[], body: string[][]): string {
   const widths = header.map((h, i) =>
     Math.max(h.length, ...body.map((row) => row[i]?.length ?? 0)),
@@ -107,6 +118,7 @@ export function textReport(result: BenchmarkResult): string {
     r.tokens,
     r.note,
   ]);
+  const tie = tieNote(result);
   return [
     `${result.task}: ${result.description}`,
     subtitle(result),
@@ -116,12 +128,14 @@ export function textReport(result: BenchmarkResult): string {
     table(["  Architecture", "Score", "Cost", "Latency", "Tokens", ""], body),
     "",
     ...winnerLines(result).map(([label, value]) => `${`${label}:`.padEnd(15)}${value}`),
+    ...(tie ? ["", tie] : []),
     "",
     COST_NOTE[result.credential],
   ].join("\n");
 }
 
 export function markdownReport(result: BenchmarkResult): string {
+  const tie = tieNote(result);
   const entries = Object.entries(result.results) as [ArchitectureId, ArchitectureResult][];
   const line = (cells: string[]) => `| ${cells.join(" | ")} |`;
   const criteria = [...new Set(entries.flatMap(([, r]) => Object.keys(r.rubric_scores)))];
@@ -144,6 +158,7 @@ export function markdownReport(result: BenchmarkResult): string {
         r.note || "Finished",
       ]),
     ),
+    ...(tie ? ["", tie] : []),
     "",
     line(["Criterion", ...entries.map(([id]) => ARCHITECTURE_LABELS[id])]),
     line(["---", ...entries.map(() => "---")]),

@@ -52,6 +52,8 @@ export interface Winner {
   speed: ArchitectureId | null;
   tokens: ArchitectureId | null;
   overall: ArchitectureId | null;
+  /** Set when several scores were too close to call, so cost decided. */
+  tied?: ArchitectureId[];
 }
 
 export interface BenchmarkResult {

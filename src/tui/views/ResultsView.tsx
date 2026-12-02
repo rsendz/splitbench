@@ -1,6 +1,6 @@
 import { Box, Text, useWindowSize } from "ink";
 import { COST_NOTE, displayPath } from "../../output/format.ts";
-import { winnerLines } from "../../output/report.ts";
+import { tieNote, winnerLines } from "../../output/report.ts";
 import type { ArchitectureId } from "../../types.ts";
 import { ComparisonTable } from "../components/ComparisonTable.tsx";
 import { Panel } from "../components/Panel.tsx";
@@ -18,6 +18,7 @@ export function ResultsView({ finished, selected, message, canRerun }: Props) {
   const { columns } = useWindowSize();
   const { result, directory } = finished;
   const width = Math.min(columns, 92);
+  const tie = tieNote(result);
   return (
     <Box flexDirection="column">
       <Panel title="splitbench results" width={width}>
@@ -40,6 +41,7 @@ export function ResultsView({ finished, selected, message, canRerun }: Props) {
               </Text>
             ))}
           </Box>
+          {tie && <Text>{tie}</Text>}
           <Text dimColor>{COST_NOTE[result.credential]}</Text>
           <Text>{message ?? `Saved to ${displayPath(directory)}`}</Text>
         </Box>

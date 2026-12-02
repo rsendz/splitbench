@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readJson, UserError } from "../config.ts";
+import { pickWinners } from "../metrics/aggregator.ts";
 import type { BenchmarkResult } from "../metrics/types.ts";
 
 export const RESULT_FILE = "result.json";
@@ -26,7 +27,8 @@ export function readResult(file: string): BenchmarkResult {
   if (value?.format !== 1 || !value.results || !value.run_id) {
     throw new UserError(`${file} is not a splitbench result file`);
   }
-  return value as BenchmarkResult;
+  // Decided again, so that old runs follow the same rules as new ones.
+  return { ...value, winner: pickWinners(value.results) } as BenchmarkResult;
 }
 
 /** Newest first. Runs that never finished have no result file and are skipped. */

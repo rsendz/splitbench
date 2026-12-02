@@ -87,3 +87,20 @@ test("the best score wins, then the lower cost, and failures never do", () => {
   expect(pickWinners({ single: summarize([trial({ status: "error" })]) }).overall).toBeNull();
   expect(pickWinners({ single: summarize([]) }).overall).toBeNull();
 });
+
+test("scores that are too close to call are a tie, which cost decides", () => {
+  const at = (score: number, cost_usd: number) => summarize([trial({ score, cost_usd })]);
+  const close = pickWinners({
+    single: at(9.5, 0.1),
+    pipeline: at(10, 0.3),
+    fan_out: at(9.4, 0.01),
+  });
+  expect(close).toMatchObject({
+    overall: "single",
+    accuracy: "pipeline",
+    tied: ["single", "pipeline"],
+  });
+  const clear = pickWinners({ single: at(9.4, 0.1), pipeline: at(10, 0.3) });
+  expect(clear.overall).toBe("pipeline");
+  expect(clear.tied).toBeUndefined();
+});

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { summarize } from "../../src/metrics/aggregator.ts";
+import { pickWinners, summarize } from "../../src/metrics/aggregator.ts";
 import { readEventLog } from "../../src/output/event-log.ts";
 import { formatCost, formatDuration, formatTokens } from "../../src/output/format.ts";
 import { listRuns, readResult, resolveRun, writeResult } from "../../src/output/json-writer.ts";
@@ -115,4 +115,12 @@ test("a run during which the computer slept says so", () => {
   expect(report).toMatch(/Single Agent .*Computer slept/);
   expect(report).toContain("The computer slept during this run.");
   expect(textReport(mockResult())).not.toContain("slept");
+});
+
+test("a tie says that cost decided, and puts the winner first", () => {
+  const at = (score: number, cost_usd: number) => summarize([mockTrial({ score, cost_usd })]);
+  const results = { pipeline: at(10, 0.4), single: at(9.7, 0.1) };
+  const report = textReport(mockResult({ results, winner: pickWinners(results) }));
+  expect(report).toContain("Scores within 0.5 are a tie: Pipeline, Single Agent.");
+  expect(report.indexOf("* Single Agent")).toBeLessThan(report.indexOf("  Pipeline"));
 });

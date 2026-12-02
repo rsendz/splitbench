@@ -17,9 +17,13 @@ You need Node 22.18 or newer, and either a paid Claude plan or an API key.
 
 ```sh
 git clone https://github.com/rsendz/splitbench && cd splitbench
-npm install && npm link
-splitbench run add-input-validation
+npm install
+npx splitbench run add-input-validation
 ```
+
+That is the whole setup. Sign in to Claude Code first if you haven't, as
+described under [Credentials](#credentials). To use `splitbench` from any
+directory, without `npx`, run `npm link` once.
 
 macOS needs nothing else. On Linux, install the sandbox tools first:
 `sudo apt-get install bubblewrap socat ripgrep`. On Windows, use WSL2.
@@ -75,9 +79,10 @@ different every time. Use `--repeat 5` to run each architecture several times an
 see the mean with its spread, and `--sequential` when latency matters, so they
 are not competing with each other for your rate limit.
 
-The star goes to the highest score, then the lower cost, then the lower
-latency. An architecture that hit a limit or crashed is still graded, but it
-cannot win.
+The star goes to the highest score. Scores within 0.5 of it count as a tie,
+since that is less than one opinion of the judge is worth, and then the lower
+cost wins, followed by the lower latency. An architecture that hit a limit or
+crashed is still graded, but it cannot win.
 
 ## Usage
 

@@ -46,13 +46,19 @@ export function summarize(trials: TrialResult[]): ArchitectureResult {
   };
 }
 
+/** Scores this close are a tie. One opinion of the judge should not decide the winner. */
+export const TIE_POINTS = 0.5;
+
 /** An architecture that failed any of its trials is not in the running. */
 export function pickWinners(results: Partial<Record<ArchitectureId, ArchitectureResult>>): Winner {
   const eligible = (Object.entries(results) as [ArchitectureId, ArchitectureResult][]).filter(
     ([, r]) => r.trials.length > 0 && r.successes === r.trials.length,
   );
-  const best = (...keys: ((r: ArchitectureResult) => number)[]): ArchitectureId | null => {
-    const sorted = eligible.toSorted(([, a], [, b]) => {
+  const bestOf = (
+    candidates: typeof eligible,
+    ...keys: ((r: ArchitectureResult) => number)[]
+  ): ArchitectureId | null => {
+    const sorted = candidates.toSorted(([, a], [, b]) => {
       for (const key of keys) {
         const difference = key(a) - key(b);
         if (difference !== 0) return difference;
@@ -61,14 +67,18 @@ export function pickWinners(results: Partial<Record<ArchitectureId, Architecture
     });
     return sorted[0]?.[0] ?? null;
   };
+  const best = (...keys: ((r: ArchitectureResult) => number)[]) => bestOf(eligible, ...keys);
   const score = (r: ArchitectureResult) => -r.score;
   const cost = (r: ArchitectureResult) => r.cost_usd;
   const latency = (r: ArchitectureResult) => r.latency_seconds;
+  const top = Math.max(...eligible.map(([, r]) => r.score));
+  const tied = eligible.filter(([, r]) => round(top - r.score, 2) <= TIE_POINTS);
   return {
     accuracy: best(score, cost, latency),
     cost: best(cost),
     speed: best(latency),
     tokens: best((r) => r.total_tokens),
-    overall: best(score, cost, latency),
+    overall: bestOf(tied, cost, latency),
+    tied: tied.length > 1 ? tied.map(([id]) => id) : undefined,
   };
 }
