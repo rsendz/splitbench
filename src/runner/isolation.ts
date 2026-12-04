@@ -172,10 +172,16 @@ export async function runSandboxed(
 
 /** Fails early with install instructions instead of midway through a run. */
 export async function assertSandboxAvailable(platform = process.platform): Promise<void> {
-  if (platform === "darwin") return;
-  if (platform !== "linux") {
+  if (platform !== "darwin" && platform !== "linux") {
     throw new UserError("splitbench runs on macOS and Linux. On Windows, use WSL2.");
   }
+  if (platform === "linux") await assertToolsInstalled();
+  await assertSandboxStarts();
+}
+
+const UBUNTU_SETUP = "On Ubuntu or Debian, run: sudo sh scripts/setup-ubuntu.sh";
+
+async function assertToolsInstalled(): Promise<void> {
   const missing: string[] = [];
   for (const [tool, name] of [
     ["bwrap", "bubblewrap"],
@@ -186,8 +192,25 @@ export async function assertSandboxAvailable(platform = process.platform): Promi
   }
   if (missing.length > 0) {
     throw new UserError(
-      `splitbench sandboxes the code agents write, which needs ${missing.join(" and ")}.\n` +
-        `On Debian or Ubuntu: sudo apt-get install ${missing.join(" ")}`,
+      `splitbench sandboxes the code agents write, which needs ${missing.join(" and ")}.\n${UBUNTU_SETUP}`,
     );
+  }
+}
+
+/** The tools can be there while the system keeps them from working, as Ubuntu does. */
+async function assertSandboxStarts(): Promise<void> {
+  const runRoot = realPath(await fs.mkdtemp(path.join(os.tmpdir(), "splitbench-")));
+  const workspace = path.join(runRoot, "work");
+  try {
+    await fs.mkdir(workspace);
+    const boundary = { workspace, runRoot, hidden: [] };
+    const { passed, output } = await runSandboxed("true", boundary, { timeoutSeconds: 30 });
+    if (passed) return;
+    throw new UserError(
+      `The sandbox for the code agents write does not start:\n  ${output.trim()}` +
+        (process.platform === "linux" ? `\n${UBUNTU_SETUP}` : ""),
+    );
+  } finally {
+    await fs.rm(runRoot, { recursive: true, force: true });
   }
 }

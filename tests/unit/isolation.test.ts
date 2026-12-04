@@ -111,6 +111,7 @@ test("commands are stopped when they run too long, children included", async () 
   await expect(fs.access(path.join(workspace, "late.txt"))).rejects.toThrow();
 });
 
-test("points Windows users to WSL2", async () => {
+test("tries the sandbox, and points Windows users to WSL2", async () => {
   await expect(assertSandboxAvailable("win32")).rejects.toThrow(/WSL2/);
+  await assertSandboxAvailable();
 });
