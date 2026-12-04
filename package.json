@@ -16,7 +16,7 @@
     "dist",
     "test-cases",
     "fixtures",
-    "scripts/analyze.py"
+    "scripts"
   ],
   "engines": {
     "node": ">=22.18"

@@ -25,8 +25,11 @@ That is the whole setup. Sign in to Claude Code first if you haven't, as
 described under [Credentials](#credentials). To use `splitbench` from any
 directory, without `npx`, run `npm link` once.
 
-macOS needs nothing else. On Linux, install the sandbox tools first:
-`sudo apt-get install bubblewrap socat ripgrep`. On Windows, use WSL2.
+macOS needs nothing else. On Ubuntu and Debian, run
+`sudo sh scripts/setup-ubuntu.sh` once. It installs the sandbox tools and, on
+Ubuntu, replaces the AppArmor profile that keeps them from working. On other
+Linux distributions, install `bubblewrap`, `socat` and `ripgrep`. On Windows,
+use WSL2.
 
 For a cheap first look, add `--model haiku --effort low`.
 

@@ -21,14 +21,10 @@ jobs:
           node-version: 24
           cache: npm
 
-      # Sandboxed commands need bubblewrap and socat on Linux, and Ubuntu's
-      # AppArmor profile blocks the user namespaces bubblewrap relies on.
-      - name: install sandbox dependencies
+      # The same script the README tells people to run.
+      - name: set up the sandbox
         if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y bubblewrap socat ripgrep
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+        run: sudo sh scripts/setup-ubuntu.sh
 
       - run: npm ci
       - run: npm run check
