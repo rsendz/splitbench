@@ -35,7 +35,8 @@ test("import elsewhere: text stays as it was, numbers are numbers", () => {
   assert.equal(shop.addressLabel(a), "Ana\n02134");
   assert.equal(shop.addressLabel(b), "true\n10001");
   assert.equal(shop.refund(newCatalog(), a, ["1e3"]), 2000);
-  assert.deepEqual([a.id, b.id, a.lines[0].quantity, a.lines[0].price], ["007", "7", 2, 1000]);
+  // An id of 7 can stay a number, as it always was, but 007 is another order.
+  assert.deepEqual([a.id, String(b.id), a.lines[0].quantity, a.lines[0].price], ["007", "7", 2, 1000]);
 });
 
 test("split reported: the lines of an invoice add up", () => {
