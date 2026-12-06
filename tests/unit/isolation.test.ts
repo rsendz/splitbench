@@ -66,11 +66,22 @@ test("commands can write to the workspace and nowhere else", async () => {
   expect(inside.passed).toBe(true);
   expect(await fs.readFile(path.join(workspace, "made.txt"), "utf8")).toBe("hi\n");
 
-  for (const target of [outside, path.join(runRoot, "other/work/x"), "../x"]) {
-    const { passed } = await runSandboxed(`echo hi > ${target}`, boundary);
-    expect(passed, target).toBe(false);
+  // Linux puts an empty temporary directory over the hidden ones. Writing there
+  // can succeed, but it is gone with the sandbox and never reaches the disk.
+  const sibling = path.join(runRoot, "other/work");
+  for (const target of [
+    outside,
+    path.join(sibling, "x"),
+    "../x",
+    path.join(sibling, "secret.txt"),
+  ]) {
+    await runSandboxed(`echo hi > ${target}`, boundary);
   }
   await expect(fs.access(outside)).rejects.toThrow();
+  expect(await fs.readdir(path.join(workspace, ".."))).toEqual(["work"]);
+  expect(await fs.readdir(sibling)).toEqual(["secret.txt"]);
+  expect(await fs.readFile(path.join(sibling, "secret.txt"), "utf8")).toBe("secret");
+  expect((await runSandboxed(`echo hi > ${outside}`, boundary)).passed).toBe(false);
 });
 
 test("commands cannot read answers or other workspaces", async () => {
