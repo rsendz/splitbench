@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ROLES } from "../../sdk/agents.ts";
-import { commitAll, mergeFrom } from "../sandbox.ts";
+import { commitAll, mergeFrom, type Workspace } from "../sandbox.ts";
 import type { ArchitectureRunner } from "./types.ts";
 
 /** With a single worker this would just be a slower pipeline. */
@@ -39,11 +39,13 @@ export const runFanOut: ArchitectureRunner = async ({
     phase: `Parallel (${subtasks.length} agents)`,
   });
   const budgetUsd = (remainingUsd() * WORKER_SHARE) / subtasks.length;
+  const copies: { agent: string; workspace: Workspace }[] = [];
   const settled = await Promise.allSettled(
     subtasks.map(async (subtask, index) => {
       const agent = `worker-${index + 1}`;
       const copy = await fork(agent);
       emit({ type: "subagent", agent });
+      copies.push({ agent, workspace: copy.workspace });
       const { text } = await copy.call({
         agent,
         systemPrompt: ROLES.worker.prompt,
@@ -55,7 +57,15 @@ export const runFanOut: ArchitectureRunner = async ({
       return { agent, title: subtask.title, workspace: copy.workspace, report: text };
     }),
   );
-  // Wait for every worker before failing, so none is left running.
+  // Wait for every worker before failing, so none is left running. What they did
+  // until then counts, as it does for architectures that share one workspace.
+  if (settled.some((outcome) => outcome.status === "rejected")) {
+    for (const { agent, workspace: copy } of copies) {
+      await commitAll(copy, agent);
+      // No merger will run, and conflict markers would break the code.
+      await mergeFrom(workspace, copy, agent, { keepOurs: true });
+    }
+  }
   const workers = settled.map((outcome) => {
     if (outcome.status === "rejected") throw outcome.reason;
     return outcome.value;

@@ -388,3 +388,30 @@ test("the judge gives partial points, and its cost is kept apart", async () => {
   const plain = await bench("single", { criteria, script });
   expect(plain.result.results.single?.score).toBe(10);
 });
+
+test("fan-out: work done before a limit counts, without conflict markers", async () => {
+  const { result, directory } = await bench("fan_out", {
+    maxTurns: 5,
+    script: async (call) => {
+      if (roleOf(call) === "splitter") {
+        const subtask = (title: string) => ({ title, instructions: title });
+        return { output: { subtasks: [subtask("one"), subtask("two")] } };
+      }
+      const first = call.prompt.includes('title="one"');
+      await write(call, "a.txt", first ? "one\n" : "two\n");
+      await write(call, first ? "done.txt" : "more.txt", "x\n");
+      return { turns: 9 };
+    },
+  });
+  expect(result.results.fan_out).toMatchObject({ score: 10, trials: [{ status: "max_turns" }] });
+  const diff = await fs.readFile(path.join(directory, "fan_out-1.diff"), "utf8");
+  expect(diff).toContain("more.txt");
+  expect(diff).not.toContain("<<<<<<<");
+});
+
+test("the turn limit comes from the test case unless it is given", async () => {
+  const { result } = await bench("single", { script: () => ({}) });
+  expect(result.max_turns).toBe(50);
+  const given = await bench("single", { maxTurns: 7, script: () => ({}) });
+  expect(given.result.max_turns).toBe(7);
+});

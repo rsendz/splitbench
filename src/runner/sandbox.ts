@@ -173,9 +173,15 @@ export async function mergeFrom(
   into: Workspace,
   from: Workspace,
   label: string,
+  { keepOurs = false }: { keepOurs?: boolean } = {},
 ): Promise<string[]> {
   await git(into, ["fetch", "-q", from.gitDir, `+HEAD:refs/heads/${label}`]);
-  const merge = await git(into, ["merge", "-q", "--no-edit", "--no-verify", label], false);
+  const strategy = keepOurs ? ["-X", "ours"] : [];
+  const merge = await git(
+    into,
+    ["merge", "-q", "--no-edit", "--no-verify", ...strategy, label],
+    false,
+  );
   if (merge.exitCode === 0) return [];
   const conflicts = (await git(into, ["diff", "--name-only", "--diff-filter=U", "-z"])).stdout
     .split("\0")
