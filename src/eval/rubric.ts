@@ -48,6 +48,7 @@ const testCase = z
     }),
     timeout_seconds: z.number().int().positive().default(300),
     max_budget_usd: z.number().positive().default(2),
+    max_turns: z.number().int().positive().default(50),
   })
   .superRefine((value, ctx) => {
     const { criteria, total_points } = value.rubric;

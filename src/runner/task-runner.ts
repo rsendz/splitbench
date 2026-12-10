@@ -89,6 +89,7 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
       message: `The computer slept for ${formatDuration(ms)}. Do not trust results from this trial`,
     }),
   );
+  const maxTurns = config.maxTurns ?? testCase.max_turns;
   const maxBudgetUsd = config.maxBudgetUsd ?? testCase.max_budget_usd;
   const run = new BenchmarkRun({
     ...options,
@@ -98,6 +99,7 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
     now,
     send,
     sleep,
+    maxTurns,
     maxBudgetUsd,
     timeoutSeconds: config.timeoutSeconds ?? testCase.timeout_seconds,
   });
@@ -114,7 +116,7 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
         effort: config.effort,
         credential,
         architectures: config.architectures,
-        maxTurns: config.maxTurns,
+        maxTurns,
         maxBudgetUsd,
         repeat: config.repeat,
         parallel: config.parallel,
@@ -137,7 +139,7 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
       credential,
       parallel: config.parallel,
       repeat: config.repeat,
-      max_turns: config.maxTurns,
+      max_turns: maxTurns,
       max_budget_usd: maxBudgetUsd,
       judged,
       judge_cost_usd: run.judgeCostUsd,
@@ -167,6 +169,7 @@ interface RunOptions extends BenchmarkOptions {
   now: () => number;
   send: (entry: LoggedEvent) => void;
   sleep: SleepWatch;
+  maxTurns: number;
   maxBudgetUsd: number;
   timeoutSeconds: number;
 }
@@ -287,7 +290,7 @@ class BenchmarkRun {
     workspace: Workspace,
     emit: (event: ArchitectureEvent) => void,
   ): Promise<{ status: RunStatus; error?: string }> {
-    const { testCase, config, root, everything, maxBudgetUsd, timeoutSeconds } = this.options;
+    const { testCase, root, everything, maxTurns, maxBudgetUsd, timeoutSeconds } = this.options;
     const controller = new AbortController();
     const onAbort = () => controller.abort(everything.signal.reason);
     if (everything.signal.aborted) onAbort();
@@ -296,7 +299,7 @@ class BenchmarkRun {
       () => controller.abort(new Stop("timeout", `Ran out of time after ${timeoutSeconds}s`)),
       timeoutSeconds * 1000,
     );
-    const allowance = new Allowance(config.maxTurns, maxBudgetUsd);
+    const allowance = new Allowance(maxTurns, maxBudgetUsd);
     const callIn = (target: Workspace) => {
       const session = this.session(target, allowance, controller.signal, emit);
       return <T>(call: Parameters<typeof callAgent<T>>[1]) => callAgent<T>(session, call);

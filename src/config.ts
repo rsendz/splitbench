@@ -31,14 +31,13 @@ const settings = z.strictObject({
 
 export type Settings = z.infer<typeof settings>;
 
-export type Config = Required<Omit<Settings, "maxBudgetUsd" | "timeoutSeconds">> &
+export type Config = Required<Omit<Settings, "maxTurns" | "maxBudgetUsd" | "timeoutSeconds">> &
   // These two fall back to the test case before the built-in default.
-  Pick<Settings, "maxBudgetUsd" | "timeoutSeconds">;
+  Pick<Settings, "maxTurns" | "maxBudgetUsd" | "timeoutSeconds">;
 
 const DEFAULTS: Config = {
   model: "claude-sonnet-5-5",
   effort: "high",
-  maxTurns: 50,
   architectures: [...ARCHITECTURES],
   parallel: true,
   repeat: 1,

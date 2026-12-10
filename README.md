@@ -106,7 +106,7 @@ The options of `run`:
 | `-m, --model <model>` | `claude-sonnet-5-5` | an alias or a full model id |
 | `-e, --effort <level>` | `high` | `low`, `medium`, `high`, `xhigh` or `max` |
 | `-b, --budget <usd>` | from the test case | limit per architecture |
-| `-t, --max-turns <n>` | `50` | limit per architecture |
+| `-t, --max-turns <n>` | from the test case | limit per architecture |
 | `--timeout <seconds>` | from the test case | limit per architecture |
 | `-n, --repeat <n>` | `1` | trials of each architecture |
 | `--sequential` | | one architecture at a time |
@@ -202,7 +202,8 @@ full marks.
     "total_points": 10
   },
   "timeout_seconds": 600,
-  "max_budget_usd": 2.0
+  "max_budget_usd": 2.0,
+  "max_turns": 50
 }
 ```
 

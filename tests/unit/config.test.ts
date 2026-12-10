@@ -5,12 +5,7 @@ import { tempDir } from "../helpers.ts";
 
 test("uses the defaults when nothing is set", async () => {
   const config = loadConfig({}, {}, await tempDir());
-  expect(config).toMatchObject({
-    model: "claude-sonnet-5-5",
-    effort: "high",
-    maxTurns: 50,
-    parallel: true,
-  });
+  expect(config).toMatchObject({ model: "claude-sonnet-5-5", effort: "high", parallel: true });
   expect(config.architectures).toEqual(["single", "pipeline", "fan_out", "hierarchical"]);
   expect(config.maxBudgetUsd).toBeUndefined();
 });

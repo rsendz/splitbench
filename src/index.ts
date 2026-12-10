@@ -34,7 +34,7 @@ program
     new Option("-e, --effort <level>", "effort for every agent (default: high)").choices(EFFORTS),
   )
   .option("-b, --budget <usd>", "budget per architecture", positive)
-  .option("-t, --max-turns <n>", "turns per architecture (default: 50)", positive)
+  .option("-t, --max-turns <n>", "turns per architecture (default: set by the test case)", positive)
   .option("--timeout <seconds>", "time per architecture", positive)
   .option("-n, --repeat <n>", "run everything n times and report the spread", positive)
   .option("--sequential", "one architecture at a time, for cleaner latency numbers")
