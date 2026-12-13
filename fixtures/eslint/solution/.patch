@@ -1,0 +1,291 @@
+diff --git a/lib/rules/no-else-return.js b/lib/rules/no-else-return.js
+index 54c1be8..3cd2c1f 100644
+--- a/lib/rules/no-else-return.js
++++ b/lib/rules/no-else-return.js
+@@ -209,7 +209,7 @@ module.exports = {
+ 			context.report({
+ 				node: elseNode,
+ 				messageId: "unexpected",
+-				fix(fixer) {
++				fix: astUtils.keepComments(sourceCode, fixer => {
+ 					if (!isSafeFromNameCollisions(elseNode, currentScope)) {
+ 						return null;
+ 					}
+@@ -297,7 +297,7 @@ module.exports = {
+ 							[elseToken.range[0], elseNode.range[1]],
+ 							fixedSource,
+ 						);
+-				},
++				}),
+ 			});
+ 		}
+ 
+diff --git a/lib/rules/no-implicit-coercion.js b/lib/rules/no-implicit-coercion.js
+index ed67d7c..7cb7dff 100644
+--- a/lib/rules/no-implicit-coercion.js
++++ b/lib/rules/no-implicit-coercion.js
+@@ -290,24 +290,24 @@ module.exports = {
+ 				node,
+ 				messageId: "implicitCoercion",
+ 				data: { recommendation },
+-				fix(fixer) {
++				fix: astUtils.keepComments(sourceCode, fixer => {
+ 					if (!shouldFix) {
+ 						return null;
+ 					}
+ 
+ 					return fix(fixer);
+-				},
++				}),
+ 				suggest: [
+ 					{
+ 						messageId: "useRecommendation",
+ 						data: { recommendation },
+-						fix(fixer) {
++						fix: astUtils.keepComments(sourceCode, fixer => {
+ 							if (shouldFix || !shouldSuggest) {
+ 								return null;
+ 							}
+ 
+ 							return fix(fixer);
+-						},
++						}),
+ 					},
+ 				],
+ 			});
+diff --git a/lib/rules/no-unneeded-ternary.js b/lib/rules/no-unneeded-ternary.js
+index 700ad42..0699442 100644
+--- a/lib/rules/no-unneeded-ternary.js
++++ b/lib/rules/no-unneeded-ternary.js
+@@ -175,7 +175,7 @@ module.exports = {
+ 					context.report({
+ 						node,
+ 						messageId: "unnecessaryConditionalExpression",
+-						fix(fixer) {
++						fix: astUtils.keepComments(sourceCode, fixer => {
+ 							if (
+ 								node.consequent.value === node.alternate.value
+ 							) {
+@@ -222,7 +222,7 @@ module.exports = {
+ 										)
+ 									: `!${invertExpression(node.test)}`,
+ 							);
+-						},
++						}),
+ 					});
+ 				} else if (
+ 					!defaultAssignment &&
+@@ -231,7 +231,7 @@ module.exports = {
+ 					context.report({
+ 						node,
+ 						messageId: "unnecessaryConditionalAssignment",
+-						fix(fixer) {
++						fix: astUtils.keepComments(sourceCode, fixer => {
+ 							const shouldParenthesizeAlternate =
+ 								(astUtils.getPrecedence(node.alternate) <
+ 									OR_PRECEDENCE ||
+@@ -257,7 +257,7 @@ module.exports = {
+ 								node,
+ 								`${testText} || ${alternateText}`,
+ 							);
+-						},
++						}),
+ 					});
+ 				}
+ 			},
+diff --git a/lib/rules/object-shorthand.js b/lib/rules/object-shorthand.js
+index cff302e..584def8 100644
+--- a/lib/rules/object-shorthand.js
++++ b/lib/rules/object-shorthand.js
+@@ -597,7 +597,9 @@ module.exports = {
+ 						context.report({
+ 							node,
+ 							messageId,
+-							fix: fixer => makeFunctionLongform(fixer, node),
++							fix: astUtils.keepComments(sourceCode, fixer =>
++								makeFunctionLongform(fixer, node),
++							),
+ 						});
+ 					} else if (APPLY_NEVER && !node.method) {
+ 						// { x } should be written as { x: x }
+@@ -650,7 +652,9 @@ module.exports = {
+ 						context.report({
+ 							node,
+ 							messageId: "expectedMethodShorthand",
+-							fix: fixer => makeFunctionShorthand(fixer, node),
++							fix: astUtils.keepComments(sourceCode, fixer =>
++								makeFunctionShorthand(fixer, node),
++							),
+ 						});
+ 					}
+ 				} else if (
+@@ -675,7 +679,7 @@ module.exports = {
+ 					context.report({
+ 						node,
+ 						messageId: "expectedPropertyShorthand",
+-						fix(fixer) {
++						fix: astUtils.keepComments(sourceCode, fixer => {
+ 							// x: /* */ x
+ 							// x: (/* */ x)
+ 							if (sourceCode.getCommentsInside(node).length > 0) {
+@@ -683,7 +687,7 @@ module.exports = {
+ 							}
+ 
+ 							return fixer.replaceText(node, node.value.name);
+-						},
++						}),
+ 					});
+ 				} else if (
+ 					node.value.type === "Identifier" &&
+@@ -711,7 +715,7 @@ module.exports = {
+ 					context.report({
+ 						node,
+ 						messageId: "expectedPropertyShorthand",
+-						fix(fixer) {
++						fix: astUtils.keepComments(sourceCode, fixer => {
+ 							// "x": /* */ x
+ 							// "x": (/* */ x)
+ 							if (sourceCode.getCommentsInside(node).length > 0) {
+@@ -719,7 +723,7 @@ module.exports = {
+ 							}
+ 
+ 							return fixer.replaceText(node, node.value.name);
+-						},
++						}),
+ 					});
+ 				}
+ 			},
+diff --git a/lib/rules/operator-assignment.js b/lib/rules/operator-assignment.js
+index 50ae999..97da05b 100644
+--- a/lib/rules/operator-assignment.js
++++ b/lib/rules/operator-assignment.js
+@@ -131,7 +131,7 @@ module.exports = {
+ 						node,
+ 						messageId: "replaced",
+ 						data: { operator: replacementOperator },
+-						fix(fixer) {
++						fix: astUtils.keepComments(sourceCode, fixer => {
+ 							if (canBeFixed(left) && canBeFixed(expr.left)) {
+ 								const equalsToken = getOperatorToken(node);
+ 								const operatorToken = getOperatorToken(expr);
+@@ -161,7 +161,7 @@ module.exports = {
+ 								);
+ 							}
+ 							return null;
+-						},
++						}),
+ 					});
+ 				} else if (
+ 					astUtils.isSameReference(left, expr.right, true) &&
+@@ -195,7 +195,7 @@ module.exports = {
+ 					node,
+ 					messageId: "unexpected",
+ 					data: { operator: node.operator },
+-					fix(fixer) {
++					fix: astUtils.keepComments(sourceCode, fixer => {
+ 						if (canBeFixed(node.left)) {
+ 							const firstToken = sourceCode.getFirstToken(node);
+ 							const operatorToken = getOperatorToken(node);
+@@ -258,7 +258,7 @@ module.exports = {
+ 							);
+ 						}
+ 						return null;
+-					},
++					}),
+ 				});
+ 			}
+ 		}
+diff --git a/lib/rules/prefer-object-spread.js b/lib/rules/prefer-object-spread.js
+index 3669501..927c926 100644
+--- a/lib/rules/prefer-object-spread.js
++++ b/lib/rules/prefer-object-spread.js
+@@ -14,6 +14,7 @@ const {
+ 	isParenthesised,
+ 	isStartOfExpressionStatement,
+ 	needsPrecedingSemicolon,
++	keepComments,
+ } = require("./utils/ast-utils");
+ 
+ const ANY_SPACE = /\s/u;
+@@ -360,7 +361,10 @@ module.exports = {
+ 							refNode.arguments.length === 1
+ 								? "useLiteralMessage"
+ 								: "useSpreadMessage";
+-						const fix = defineFixer(refNode, sourceCode);
++						const fix = keepComments(
++							sourceCode,
++							defineFixer(refNode, sourceCode),
++						);
+ 
+ 						context.report({ node: refNode, messageId, fix });
+ 					}
+diff --git a/lib/rules/prefer-template.js b/lib/rules/prefer-template.js
+index 0d4aa69..74da49c 100644
+--- a/lib/rules/prefer-template.js
++++ b/lib/rules/prefer-template.js
+@@ -336,7 +336,9 @@ module.exports = {
+ 				context.report({
+ 					node: topBinaryExpr,
+ 					messageId: "unexpectedStringConcatenation",
+-					fix: fixer => fixNonStringBinaryExpression(fixer, node),
++					fix: astUtils.keepComments(sourceCode, fixer =>
++						fixNonStringBinaryExpression(fixer, node),
++					),
+ 				});
+ 			}
+ 		}
+diff --git a/lib/rules/strict.js b/lib/rules/strict.js
+index fb837ad..9db9d59 100644
+--- a/lib/rules/strict.js
++++ b/lib/rules/strict.js
+@@ -138,7 +138,9 @@ module.exports = {
+ 		 * @returns {Function} A fixer function
+ 		 */
+ 		function getFixFunction(node) {
+-			return fixer => fixer.remove(node);
++			return astUtils.keepComments(context.sourceCode, fixer =>
++				fixer.remove(node),
++			);
+ 		}
+ 
+ 		/**
+diff --git a/lib/rules/utils/ast-utils.js b/lib/rules/utils/ast-utils.js
+index 6a12e4b..d1eeaf1 100644
+--- a/lib/rules/utils/ast-utils.js
++++ b/lib/rules/utils/ast-utils.js
+@@ -1639,7 +1639,35 @@ function isImportAttributeKey(node) {
+ // Public Interface
+ //------------------------------------------------------------------------------
+ 
++/**
++ * Wraps a fix function so that it gives up instead of deleting a comment.
++ * @param {SourceCode} sourceCode The source code that will be fixed.
++ * @param {Function} fix The fix function to wrap.
++ * @returns {Function} A fix function that returns `null` if a comment would be lost.
++ */
++function keepComments(sourceCode, fix) {
++	return fixer => {
++		const result = fix(fixer);
++		const fixes = result?.[Symbol.iterator] ? [...result] : [result];
++		const losesComment = fixes
++			.filter(Boolean)
++			.some(({ range, text }) =>
++				sourceCode
++					.getAllComments()
++					.some(
++						comment =>
++							comment.range[0] >= range[0] &&
++							comment.range[1] <= range[1] &&
++							!text.includes(sourceCode.getText(comment)),
++					),
++			);
++
++		return losesComment ? null : fixes;
++	};
++}
++
+ module.exports = {
++	keepComments,
+ 	COMMENTS_IGNORE_PATTERN,
+ 	LINEBREAKS,
+ 	LINEBREAK_MATCHER: lineBreakPattern,

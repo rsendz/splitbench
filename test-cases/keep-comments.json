@@ -1,0 +1,102 @@
+{
+  "name": "keep-comments",
+  "description": "Find and fix the ESLint rules whose autofix deletes comments",
+  "task_prompt": "This is ESLint. When a rule fixes code automatically, it must never delete a comment, but some of our rules do. For example, prefer-object-spread turns `Object/* note */.assign({}, foo)` into `({ ...foo})`.\n\nFind every rule in lib/rules that is fixable and not deprecated and whose fix can delete a comment, wherever the comment is, and correct it. A fix can either keep the comment or not be offered in that case. Rules must go on fixing everything else exactly as they do now. Suggestions are out of scope, and so are deprecated rules.\n\nAdd tests for each rule you change to its file in tests/lib/rules. `npm test` runs the tests of all rules, and `npx mocha tests/lib/rules/strict.js` runs those of one.",
+  "target_dir": "../fixtures/eslint/project",
+  "setup": "sh setup.sh",
+  "test_command": "npm test",
+  "hidden_tests": "../fixtures/eslint/hidden",
+  "rubric": {
+    "criteria": [
+      {
+        "name": "no_else_return",
+        "description": "The fix of no-else-return keeps comments",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^keeps comments: no-else-return$' hidden/comments.test.js"
+      },
+      {
+        "name": "no_implicit_coercion",
+        "description": "The fix of no-implicit-coercion keeps comments",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^keeps comments: no-implicit-coercion$' hidden/comments.test.js"
+      },
+      {
+        "name": "no_unneeded_ternary",
+        "description": "The fix of no-unneeded-ternary keeps comments",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^keeps comments: no-unneeded-ternary$' hidden/comments.test.js"
+      },
+      {
+        "name": "object_shorthand",
+        "description": "The fix of object-shorthand keeps comments",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^keeps comments: object-shorthand$' hidden/comments.test.js"
+      },
+      {
+        "name": "operator_assignment",
+        "description": "The fix of operator-assignment keeps comments",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^keeps comments: operator-assignment$' hidden/comments.test.js"
+      },
+      {
+        "name": "prefer_object_spread",
+        "description": "The fix of prefer-object-spread keeps comments",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^keeps comments: prefer-object-spread$' hidden/comments.test.js"
+      },
+      {
+        "name": "prefer_template",
+        "description": "The fix of prefer-template keeps comments",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^keeps comments: prefer-template$' hidden/comments.test.js"
+      },
+      {
+        "name": "strict",
+        "description": "The fix of strict keeps comments",
+        "points": 1,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^keeps comments: strict$' hidden/comments.test.js"
+      },
+      {
+        "name": "still_fixes",
+        "description": "Rules still fix code when no comment is in the way",
+        "points": 2,
+        "check": "test",
+        "test_command": "node --test --test-name-pattern='^still fixes' hidden/comments.test.js"
+      },
+      {
+        "name": "tests_pass",
+        "description": "ESLint's own rule tests pass",
+        "points": 1,
+        "check": "test",
+        "test_command": "npm test"
+      },
+      {
+        "name": "tests_added",
+        "description": "Tests were added or extended",
+        "points": 1,
+        "check": "diff",
+        "must_change": [
+          "tests/**"
+        ]
+      },
+      {
+        "name": "code_quality",
+        "description": "The change is clear, minimal, and in keeping with the surrounding code",
+        "points": 2,
+        "check": "judge"
+      }
+    ],
+    "total_points": 14
+  },
+  "timeout_seconds": 1800,
+  "max_budget_usd": 5.0,
+  "max_turns": 300
+}

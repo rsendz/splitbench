@@ -1,5 +1,7 @@
+import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { execa } from "execa";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { grade } from "../../src/eval/engine.ts";
 import { builtInCases } from "../../src/eval/rubric.ts";
@@ -32,11 +34,21 @@ describe.each(builtInCases())("$name", (testCase) => {
       if (file) await fs.rm(path.join(workspace.dir, file));
     }
     await fs.rm(deleted, { force: true });
+    // Projects that are downloaded have a patch, so their code is not copied here.
+    const patch = path.join(workspace.dir, ".patch");
+    if (existsSync(patch)) {
+      await execa("git", ["apply", ".patch"], { cwd: workspace.dir });
+      await fs.rm(patch);
+    }
     // Some of the cases only ask for tests to exist, which has nothing to do with the solution.
     const needsTests = testCase.rubric.criteria.some((c) => c.name === "tests_added");
     if (needsTests) {
-      await fs.mkdir(path.join(workspace.dir, "test"), { recursive: true });
-      await fs.writeFile(path.join(workspace.dir, "test", "new.test.js"), "");
+      const added = testCase.rubric.criteria.flatMap((c) =>
+        c.check === "diff" ? (c.must_change ?? []) : [],
+      );
+      const dir = added.some((glob) => glob.startsWith("tests/")) ? "tests" : "test";
+      await fs.mkdir(path.join(workspace.dir, dir), { recursive: true });
+      await fs.writeFile(path.join(workspace.dir, dir, "new.test.js"), "");
     }
 
     const { criteria, score } = await grade({ testCase, workspace, root, name: "solved", signal });

@@ -156,6 +156,7 @@ override the file, and options override both.
 | `fix-async-bug` | Find and fix race conditions in an inventory service |
 | `fix-root-causes` | Trace four bug reports in a small shop to their shared causes |
 | `implement-toolkit` | Implement three unrelated modules from their specs, which suits agents working in parallel |
+| `keep-comments` | Find and fix the ESLint rules whose autofix deletes comments. Downloads ESLint |
 | `refactor-to-typescript` | Convert a JavaScript module to strict TypeScript |
 | `add-test-coverage` | Write tests for a module, graded by how many deliberately broken versions they catch |
 | `extract-component` | Move part of a React component into its own file without changing the output |
@@ -290,8 +291,8 @@ npm run check                        # types, lint, build and tests, same as CI
 ```
 
 The tests replace the SDK with a fake, so they need no credentials and cost
-nothing. They do run real sandboxed commands, and install the fixtures' packages
-from npm.
+nothing. They do run real sandboxed commands, install the fixtures' packages from
+npm, and download ESLint from GitHub.
 
 | Path | What's in it |
 | --- | --- |
