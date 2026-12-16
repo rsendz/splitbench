@@ -415,3 +415,23 @@ test("the turn limit comes from the test case unless it is given", async () => {
   const given = await bench("single", { maxTurns: 7, script: () => ({}) });
   expect(given.result.max_turns).toBe(7);
 });
+
+test("fan-out: a worker that uses up its share does not end the others or the merge", async () => {
+  const { result } = await bench("fan_out", {
+    maxBudgetUsd: 1,
+    script: async (call) => {
+      if (roleOf(call) === "splitter") {
+        const subtask = (title: string) => ({ title, instructions: title });
+        return { output: { subtasks: [subtask("one"), subtask("two")] } };
+      }
+      if (roleOf(call) === "merger") return {};
+      const first = call.prompt.includes('title="one"');
+      await write(call, first ? "done.txt" : "more.txt", "x\n");
+      return first ? { costUsd: 0.4, subtype: "error_max_budget_usd" } : { text: "All good" };
+    },
+  });
+  expect(result.results.fan_out).toMatchObject({ score: 10, trials: [{ status: "success" }] });
+  const merger = calls.find((call) => roleOf(call) === "merger");
+  expect(merger?.prompt).toMatch(/subtask="one">\nThis agent ran out of budget/);
+  expect(merger?.prompt).toContain("All good");
+});

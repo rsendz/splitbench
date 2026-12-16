@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ROLES } from "../../sdk/agents.ts";
+import { Stop } from "../../sdk/query-wrapper.ts";
 import { commitAll, mergeFrom, type Workspace } from "../sandbox.ts";
 import type { ArchitectureRunner } from "./types.ts";
 
@@ -8,6 +9,17 @@ const MIN_WORKERS = 2;
 const MAX_WORKERS = 3;
 /** The rest is held back so there is always something left to merge with. */
 const WORKER_SHARE = 0.75;
+
+const UNFINISHED =
+  "This agent ran out of budget before it could finish or report. Its changes so far are merged. Check what is missing.";
+
+interface Worker {
+  agent: string;
+  title: string;
+  workspace: Workspace;
+  /** Missing if it was cut short. */
+  report?: string;
+}
 
 const plan = z.object({
   subtasks: z
@@ -39,37 +51,44 @@ export const runFanOut: ArchitectureRunner = async ({
     phase: `Parallel (${subtasks.length} agents)`,
   });
   const budgetUsd = (remainingUsd() * WORKER_SHARE) / subtasks.length;
-  const copies: { agent: string; workspace: Workspace }[] = [];
+  const workers: Worker[] = [];
   const settled = await Promise.allSettled(
     subtasks.map(async (subtask, index) => {
       const agent = `worker-${index + 1}`;
       const copy = await fork(agent);
+      const worker: Worker = { agent, title: subtask.title, workspace: copy.workspace };
+      workers.push(worker);
       emit({ type: "subagent", agent });
-      copies.push({ agent, workspace: copy.workspace });
-      const { text } = await copy.call({
-        agent,
-        systemPrompt: ROLES.worker.prompt,
-        tools: ROLES.worker.tools,
-        prompt: `<task>\n${task}\n</task>\n\n<your_subtask title="${subtask.title}">\n${subtask.instructions}\n</your_subtask>`,
-        budgetUsd,
-      });
-      await commitAll(copy.workspace, subtask.title);
-      return { agent, title: subtask.title, workspace: copy.workspace, report: text };
+      try {
+        const { text } = await copy.call({
+          agent,
+          systemPrompt: ROLES.worker.prompt,
+          tools: ROLES.worker.tools,
+          prompt: `<task>\n${task}\n</task>\n\n<your_subtask title="${subtask.title}">\n${subtask.instructions}\n</your_subtask>`,
+          budgetUsd,
+        });
+        worker.report = text;
+      } catch (error) {
+        // Using up its own share ends this worker, not the ones with money left.
+        const ownShare = error instanceof Stop && error.status === "budget_exceeded";
+        if (!ownShare || remainingUsd() <= 0) throw error;
+      }
     }),
   );
+  // In a fixed order, whichever copy was ready first.
+  workers.sort((a, b) => a.agent.localeCompare(b.agent));
+  for (const { workspace: copy, title } of workers) await commitAll(copy, title);
+
   // Wait for every worker before failing, so none is left running. What they did
   // until then counts, as it does for architectures that share one workspace.
-  if (settled.some((outcome) => outcome.status === "rejected")) {
-    for (const { agent, workspace: copy } of copies) {
-      await commitAll(copy, agent);
+  const failed = settled.find((outcome) => outcome.status === "rejected");
+  if (failed) {
+    for (const { agent, workspace: copy } of workers) {
       // No merger will run, and conflict markers would break the code.
       await mergeFrom(workspace, copy, agent, { keepOurs: true });
     }
+    throw failed.reason;
   }
-  const workers = settled.map((outcome) => {
-    if (outcome.status === "rejected") throw outcome.reason;
-    return outcome.value;
-  });
 
   emit({ type: "phase", phase: "Merging" });
   const conflicts = new Set<string>();
@@ -78,7 +97,7 @@ export const runFanOut: ArchitectureRunner = async ({
       conflicts.add(file);
   }
   const reports = workers.map(
-    (w) => `<report agent="${w.agent}" subtask="${w.title}">\n${w.report}\n</report>`,
+    (w) => `<report agent="${w.agent}" subtask="${w.title}">\n${w.report ?? UNFINISHED}\n</report>`,
   );
   await call({
     agent: "merger",
