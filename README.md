@@ -280,7 +280,7 @@ network.
   an opinion.
 - It compares architectures, not models. To compare models, do two runs and use
   `splitbench compare`.
-- The built-in tasks are small. They show overhead well, but they are no
+- Most of the built-in tasks are small. They show overhead well, but they are no
   substitute for a task from your own codebase.
 
 ## Development
