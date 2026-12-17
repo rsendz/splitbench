@@ -13,13 +13,7 @@ export type Effort = (typeof EFFORTS)[number];
 
 /** How an architecture's run ended. Only "success" is eligible to win. */
 export type RunStatus =
-  | "success"
-  | "max_turns"
-  | "budget_exceeded"
-  | "timeout"
-  | "rate_limited"
-  | "cancelled"
-  | "error";
+  "success" | "max_turns" | "budget_exceeded" | "timeout" | "rate_limited" | "cancelled" | "error";
 
 export interface Usage {
   inputTokens: number;
