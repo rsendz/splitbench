@@ -390,6 +390,12 @@ test("the judge gives partial points, and its cost is kept apart", async () => {
 });
 
 test("fan-out: work done before a limit counts, without conflict markers", async () => {
+  // Neither may use up the shared turns before the other has written its files.
+  let waiting = 2;
+  let release = () => {};
+  const bothWrote = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   const { result, directory } = await bench("fan_out", {
     maxTurns: 5,
     script: async (call) => {
@@ -400,6 +406,8 @@ test("fan-out: work done before a limit counts, without conflict markers", async
       const first = call.prompt.includes('title="one"');
       await write(call, "a.txt", first ? "one\n" : "two\n");
       await write(call, first ? "done.txt" : "more.txt", "x\n");
+      if (--waiting === 0) release();
+      await bothWrote;
       return { turns: 9 };
     },
   });
