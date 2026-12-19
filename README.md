@@ -240,9 +240,14 @@ Every run gets a directory in `splitbench-results/`:
 
 | File | |
 | --- | --- |
-| `result.json` | scores, cost, tokens, turns and tool calls, per trial and on average |
+| `result.json` | scores, cost (also by agent), tokens, turns and tool calls, per trial and on average |
 | `<architecture>-<trial>.diff` | what the agents changed |
 | `events.jsonl` | everything that happened, for `splitbench replay` |
+
+The cost of each agent is in the report, the details and `result.json`.
+In the hierarchical architecture these figures are marked `~`. The SDK reports
+one total for the coordinator and its team, so splitbench divides it by how much
+each of them read and wrote.
 
 `scripts/analyze.py` looks across runs, with nothing to install beyond Python
 3.9. It pools trials that used the same task, model and settings:
@@ -273,7 +278,7 @@ network.
 ## Limits
 
 - Cost is the SDK's estimate at list prices, not a bill. Figures marked `~` are
-  rougher still, and settle once the agent finishes.
+  rougher still. During a run, they settle once the agent finishes.
 - A turn limit counts every agent's turns, so architectures with more agents
   reach it sooner.
 - The judge is a model from the same family as the agents. Treat its points as
