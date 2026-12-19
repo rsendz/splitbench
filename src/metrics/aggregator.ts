@@ -1,5 +1,5 @@
 import type { ArchitectureId } from "../types.ts";
-import type { ArchitectureResult, TrialResult, Winner } from "./types.ts";
+import type { ArchitectureResult, StageResult, TrialResult, Winner } from "./types.ts";
 
 export function mean(values: number[]): number {
   return values.length === 0 ? 0 : values.reduce((sum, v) => sum + v, 0) / values.length;
@@ -29,6 +29,7 @@ export function summarize(trials: TrialResult[]): ArchitectureResult {
     successes: trials.filter((t) => t.status === "success").length,
     score: average((t) => t.score, 2),
     cost_usd: average((t) => t.cost_usd, 6),
+    stages: averageStages(trials),
     latency_seconds: average((t) => t.latency_seconds, 2),
     total_tokens: average((t) => t.total_tokens, 0),
     input_tokens: average((t) => t.input_tokens, 0),
@@ -44,6 +45,20 @@ export function summarize(trials: TrialResult[]): ArchitectureResult {
     },
     trials,
   };
+}
+
+function averageStages(trials: TrialResult[]): StageResult[] | undefined {
+  if (trials.length === 0 || trials.some((t) => !t.stages)) return undefined;
+  const all = trials.flatMap((t) => t.stages ?? []);
+  return [...new Set(all.map((s) => s.agent))].map((agent) => {
+    const same = all.filter((s) => s.agent === agent);
+    const total = same.reduce((sum, s) => sum + s.cost_usd, 0);
+    return {
+      agent,
+      cost_usd: round(total / trials.length, 6),
+      estimated: same.some((s) => s.estimated),
+    };
+  });
 }
 
 /** Scores this close are a tie. One opinion of the judge should not decide the winner. */

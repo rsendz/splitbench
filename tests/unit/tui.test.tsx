@@ -1,11 +1,12 @@
 import { render } from "ink-testing-library";
 import { afterEach, expect, test, vi } from "vitest";
+import { summarize } from "../../src/metrics/aggregator.ts";
 import { applyEvent, newMetrics } from "../../src/metrics/collector.ts";
 import { App } from "../../src/tui/App.tsx";
 import { ArchitecturePane } from "../../src/tui/components/ArchitecturePane.tsx";
 import { RunStore } from "../../src/tui/store.ts";
-import type { ArchitectureEvent, LoggedEvent } from "../../src/types.ts";
-import { mockResult } from "../fixtures/mock-result.ts";
+import { type ArchitectureEvent, type LoggedEvent, NO_USAGE } from "../../src/types.ts";
+import { mockResult, mockTrial } from "../fixtures/mock-result.ts";
 
 const info: Extract<LoggedEvent, { type: "run" }>["info"] = {
   runId: "run-1",
@@ -70,6 +71,35 @@ test("a pane shows why a run failed", () => {
   );
   expect(lastFrame()).toContain("Timed out");
   expect(lastFrame()).toContain("Ran out of time");
+});
+
+test("the details show what each agent cost, also for runs that did not save it", async () => {
+  const show = async (stages?: { agent: string; cost_usd: number; estimated: boolean }[]) => {
+    const store = new RunStore();
+    const app = render(
+      <App store={store} onQuit={vi.fn()} onRerun={vi.fn()} onExport={() => ""} />,
+    );
+    store.dispatch({ at: 0, type: "run", info: { ...info, architectures: ["pipeline"] } });
+    for (const agent of ["analyzer", "planner"]) {
+      const usage = { ...NO_USAGE, costUsd: 0.2 };
+      const send = (event: ArchitectureEvent) =>
+        store.dispatch({ at: 1, type: "arch", arch: "pipeline", event });
+      send({ type: "turn", callId: agent, agent, estimate: usage });
+      send({ type: "call_end", callId: agent, usage });
+    }
+    const results = { pipeline: summarize([mockTrial({ stages })]) };
+    store.finish({ result: mockResult({ results }), directory: "/tmp/run-1" });
+    await settle();
+    app.stdin.write("d");
+    await settle();
+    return app.lastFrame();
+  };
+  const saved = [
+    { agent: "analyzer", cost_usd: 0.1, estimated: false },
+    { agent: "planner", cost_usd: 0.3, estimated: false },
+  ];
+  expect(await show(saved)).toContain("analyzer $0.10 (25%)  planner $0.30 (75%)");
+  expect(await show()).toContain("analyzer $0.20 (50%)  planner $0.20 (50%)");
 });
 
 test("goes from the race to the results and into the details", async () => {

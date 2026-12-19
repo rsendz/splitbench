@@ -54,10 +54,12 @@ export function totalTokens(usage: Usage): number {
 export type AgentEvent =
   | { type: "phase"; phase: string }
   | { type: "turn"; callId: string; agent: string; estimate: Usage }
+  /** More of the same turn: one response arrives in several parts. */
+  | { type: "output"; callId: string; agent: string; estimate: Usage }
   | { type: "tool"; agent: string; tool: string; detail: string }
   | { type: "text"; agent: string; text: string }
   | { type: "subagent"; agent: string }
-  | { type: "call_end"; callId: string; usage: Usage | null; model?: string };
+  | { type: "call_end"; callId: string; agent?: string; usage: Usage | null; model?: string };
 
 export type ArchitectureEvent =
   | AgentEvent

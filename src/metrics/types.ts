@@ -2,6 +2,13 @@ import type { ArchitectureId, Credential, Effort, RunStatus } from "../types.ts"
 
 // These are the saved file format, hence the snake_case. scripts/analyze.py reads it too.
 
+export interface StageResult {
+  agent: string;
+  cost_usd: number;
+  /** Set when the cost was divided between agents that share a call, or never reported. */
+  estimated: boolean;
+}
+
 export interface TrialResult {
   trial: number;
   status: RunStatus;
@@ -10,6 +17,8 @@ export interface TrialResult {
   cost_usd: number;
   /** The run died before reporting its usage, so tokens and cost are estimates. */
   estimated: boolean;
+  /** What each agent cost. Missing in runs from before 1.2. */
+  stages?: StageResult[];
   latency_seconds: number;
   total_tokens: number;
   /** Includes cached input, which is broken out below. */
@@ -34,6 +43,8 @@ export interface ArchitectureResult {
   successes: number;
   score: number;
   cost_usd: number;
+  /** An agent that was not used in a trial counts as zero there. */
+  stages?: StageResult[];
   latency_seconds: number;
   total_tokens: number;
   input_tokens: number;

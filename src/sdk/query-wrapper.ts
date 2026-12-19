@@ -122,7 +122,7 @@ export async function callAgent<T>(session: Session, call: AgentCall<T>): Promis
     signal.removeEventListener("abort", onAbort);
     const usage = result ? usageFrom(result) : null;
     allowance.spentUsd += usage?.costUsd ?? estimatedUsd;
-    emit({ type: "call_end", callId, usage, model });
+    emit({ type: "call_end", callId, agent: call.agent, usage, model });
     stream.close();
   }
 
@@ -166,6 +166,8 @@ function buildOptions(
     ...(team && {
       agent: call.agent,
       agents: { ...team, [call.agent]: leadDefinition(call, team) },
+      // Otherwise their text is left out, and so are its turns and its part of the cost.
+      forwardSubagentText: true,
     }),
     mcpServers: usesServer ? { [SERVER_NAME]: session.tools } : {},
     outputFormat: call.output && {
@@ -240,13 +242,15 @@ async function consume(stream: Query, ctx: StreamContext): Promise<SDKResultMess
       if (message.type === "assistant") {
         const { message: body, parent_tool_use_id: parent } = message;
         const speaker = (parent && subagents.get(parent)) || agent;
-        // One API response arrives as several messages that share an id.
-        if (!seen.has(body.id)) {
+        // One API response arrives as several messages that share an id. Each has the
+        // same input usage, but a content block of its own.
+        const isNew = !seen.has(body.id);
+        const usage = estimate(body, isNew);
+        onEstimate(usage);
+        emit({ type: isNew ? "turn" : "output", callId, agent: speaker, estimate: usage });
+        if (isNew) {
           seen.add(body.id);
           allowance.turns++;
-          const usage = estimate(body);
-          onEstimate(usage);
-          emit({ type: "turn", callId, agent: speaker, estimate: usage });
           if (allowance.turns > allowance.maxTurns) stop(turnLimit(allowance));
         }
         for (const block of body.content) {
@@ -276,11 +280,11 @@ type AssistantBody = {
 };
 
 /** Output tokens on a streamed message are a placeholder, so go by its length. */
-function estimate(body: AssistantBody): Usage {
+function estimate(body: AssistantBody, withInput: boolean): Usage {
   const usage = {
-    inputTokens: body.usage.input_tokens,
-    cacheReadTokens: body.usage.cache_read_input_tokens ?? 0,
-    cacheWriteTokens: body.usage.cache_creation_input_tokens ?? 0,
+    inputTokens: withInput ? body.usage.input_tokens : 0,
+    cacheReadTokens: (withInput && body.usage.cache_read_input_tokens) || 0,
+    cacheWriteTokens: (withInput && body.usage.cache_creation_input_tokens) || 0,
     outputTokens: Math.ceil(JSON.stringify(body.content).length / 4),
   };
   return { ...usage, costUsd: estimateCost(body.model, usage) };

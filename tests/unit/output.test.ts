@@ -24,6 +24,23 @@ test("the Markdown report", () => {
   expect(markdownReport(mockResult())).toMatchSnapshot();
 });
 
+test("both reports show the cost of each agent, unless there is only one", () => {
+  const stages = [
+    { agent: "coordinator", cost_usd: 0.05, estimated: true },
+    { agent: "implementer", cost_usd: 0.15, estimated: true },
+  ];
+  const alone = [{ agent: "agent", cost_usd: 0.1, estimated: false }];
+  const results = {
+    single: summarize([mockTrial({ stages: alone })]),
+    hierarchical: summarize([mockTrial({ stages })]),
+  };
+  const expected = "coordinator ~$0.0500 (25%), implementer ~$0.15 (75%)";
+  expect(textReport(mockResult({ results }))).toContain(`  Hierarchical  ${expected}`);
+  expect(markdownReport(mockResult({ results }))).toContain(`- Hierarchical: ${expected}`);
+  expect(textReport(mockResult({ results }))).not.toContain("agent $0.1");
+  expect(textReport(mockResult())).not.toContain("Cost by agent");
+});
+
 test("repeated runs show their spread and count failures", () => {
   const single = summarize([mockTrial({ score: 8 }), mockTrial({ score: 10, status: "error" })]);
   const text = textReport(mockResult({ repeat: 2, results: { single } }));

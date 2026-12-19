@@ -63,9 +63,13 @@ export function fakeQuery(script: Script, calls: FakeCall[], account: object = {
           content: [{ type: "text", text: "working" }],
           usage: { input_tokens: 10 },
         };
-        // The same response arrives twice, as it does for several content blocks.
+        // One response with two content blocks, which arrive one at a time.
         yield { type: "assistant", message, parent_tool_use_id: null };
-        yield { type: "assistant", message, parent_tool_use_id: null };
+        yield {
+          type: "assistant",
+          message: { ...message, content: [{ type: "text", text: "x".repeat(4000) }] },
+          parent_tool_use_id: null,
+        };
         await new Promise((resolve) => setImmediate(resolve));
       }
       yield* reply.messages ?? [];

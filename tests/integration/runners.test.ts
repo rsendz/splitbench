@@ -155,6 +155,13 @@ test("pipeline: stages run in order, hand over reports and share one budget", as
   ]);
   expect(calls.map((c) => c.options.maxTurns)).toEqual([50, 48, 46, 44]);
   expect(result.results.pipeline).toMatchObject({ turns: 8, cost_usd: 0.8 });
+  expect(result.results.pipeline?.stages).toEqual(
+    ["analyzer", "planner", "implementer", "verifier"].map((agent) => ({
+      agent,
+      cost_usd: 0.2,
+      estimated: false,
+    })),
+  );
 });
 
 test("fan-out: workers get their own copies and conflicts reach the merger", async () => {
@@ -247,6 +254,42 @@ test.each([
   for (const r of Object.values(result.results)) {
     expect(r.trials.map((t) => t.status)).toEqual(["rate_limited"]);
   }
+});
+
+test("hierarchical: the cost is divided between the coordinator and its team", async () => {
+  const reply = (id: string, length: number) => ({
+    type: "assistant",
+    parent_tool_use_id: "tool-1",
+    message: {
+      id,
+      model: "claude-haiku-5-5",
+      content: [{ type: "text", text: "x".repeat(length) }],
+      usage: { input_tokens: 10 },
+    },
+  });
+  const { result } = await bench("hierarchical", {
+    script: () => ({
+      costUsd: 0.4,
+      messages: [
+        {
+          type: "system",
+          subtype: "task_started",
+          tool_use_id: "tool-1",
+          subagent_type: "implementer",
+        },
+        reply("sub-1", 4000),
+        reply("sub-1", 8000),
+      ],
+    }),
+  });
+  expect(calls[0]?.options.forwardSubagentText).toBe(true);
+  const [lead, worker] = result.results.hierarchical?.stages ?? [];
+  expect(lead).toMatchObject({ agent: "coordinator", estimated: true });
+  expect(worker).toMatchObject({ agent: "implementer", estimated: true });
+  expect((lead?.cost_usd ?? 0) + (worker?.cost_usd ?? 0)).toBeCloseTo(0.4);
+  // It wrote about three times as much, over both parts of its one turn.
+  expect((worker?.cost_usd ?? 0) / (lead?.cost_usd ?? 1)).toBeCloseTo(3, 0);
+  expect(result.results.hierarchical?.turns).toBe(2);
 });
 
 test("nothing is graded until every agent has stopped", async () => {

@@ -1,6 +1,12 @@
 import { expect, test } from "vitest";
 import { deviation, pickWinners, summarize } from "../../src/metrics/aggregator.ts";
-import { applyEvent, isEstimate, newMetrics, usageOf } from "../../src/metrics/collector.ts";
+import {
+  applyEvent,
+  isEstimate,
+  newMetrics,
+  stageCosts,
+  usageOf,
+} from "../../src/metrics/collector.ts";
 import { estimateCost } from "../../src/metrics/pricing.ts";
 import type { TrialResult } from "../../src/metrics/types.ts";
 import { type ArchitectureEvent, NO_USAGE } from "../../src/types.ts";
@@ -33,6 +39,67 @@ test("keeps the estimate, and says so, when a call dies without reporting", () =
   ]);
   expect(usageOf(m).costUsd).toBe(0.1);
   expect(isEstimate(m)).toBe(true);
+});
+
+const turn = (callId: string, agent: string, costUsd: number, tokens = 10): ArchitectureEvent => ({
+  type: "turn",
+  callId,
+  agent,
+  estimate: usage(tokens, costUsd),
+});
+
+test("a later part of a response adds to the estimate, but is not another turn", () => {
+  const m = play([turn("1", "a", 0.1), { ...turn("1", "a", 0.3), type: "output" } as never]);
+  expect(usageOf(m).costUsd).toBeCloseTo(0.4);
+  expect(m.turns).toBe(1);
+});
+
+test("a stage with a call of its own costs what the SDK reported", () => {
+  const m = play([
+    turn("s", "splitter", 0.1),
+    { type: "call_end", callId: "s", usage: usage(1, 0.2) },
+    turn("w2", "worker-2", 0.1),
+    turn("w1", "worker-1", 0.1),
+    { type: "call_end", callId: "w2", usage: usage(1, 0.5) },
+    { type: "call_end", callId: "w1", usage: null },
+    { type: "call_end", callId: "m", agent: "merger", usage: usage(1, 0.05) },
+  ]);
+  expect(stageCosts(m)).toEqual([
+    { agent: "splitter", cost_usd: 0.2, estimated: false },
+    { agent: "worker-1", cost_usd: 0.1, estimated: true },
+    { agent: "worker-2", cost_usd: 0.5, estimated: false },
+    { agent: "merger", cost_usd: 0.05, estimated: false },
+  ]);
+});
+
+test("agents that share a call divide its real cost by their estimates", () => {
+  const end: ArchitectureEvent = { type: "call_end", callId: "1", usage: usage(1, 1) };
+  const costs = (events: ArchitectureEvent[]) =>
+    stageCosts(play(events)).map((s) => [s.agent, Number(s.cost_usd.toFixed(2)), s.estimated]);
+  expect(costs([turn("1", "coordinator", 0.1), turn("1", "implementer", 0.4), end])).toEqual([
+    ["coordinator", 0.2, true],
+    ["implementer", 0.8, true],
+  ]);
+  // Without a price for the model, tokens decide.
+  expect(costs([turn("1", "coordinator", 0, 30), turn("1", "reviewer", 0, 10), end])).toEqual([
+    ["coordinator", 0.75, true],
+    ["reviewer", 0.25, true],
+  ]);
+});
+
+test("stages are averaged, and left out when a trial has none", () => {
+  const stage = (agent: string, cost_usd: number, estimated = false) => ({
+    agent,
+    cost_usd,
+    estimated,
+  });
+  const first = trial({ stages: [stage("coordinator", 0.2), stage("reviewer", 0.4, true)] });
+  const second = trial({ stages: [stage("coordinator", 0.4)] });
+  expect(summarize([first, second]).stages).toEqual([
+    stage("coordinator", 0.3),
+    stage("reviewer", 0.2, true),
+  ]);
+  expect(summarize([first, trial({})]).stages).toBeUndefined();
 });
 
 test("prices a known model and gives up on others", () => {

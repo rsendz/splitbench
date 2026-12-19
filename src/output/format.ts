@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { ArchitectureMetrics } from "../metrics/collector.ts";
+import type { StageResult } from "../metrics/types.ts";
 import type { Credential } from "../types.ts";
 
 /** Relative when that is shorter to read, which it is inside the current directory. */
@@ -17,6 +18,16 @@ export function formatTokens(value: number): string {
 /** Cheap runs cost fractions of a cent, so small amounts get more digits. */
 export function formatCost(usd: number): string {
   return `$${usd.toFixed(usd > 0 && usd < 0.1 ? 4 : 2)}`;
+}
+
+/** One entry per agent. Empty when there is nothing to divide. */
+export function formatStages(stages: StageResult[] = []): string[] {
+  if (stages.length < 2) return [];
+  const total = stages.reduce((sum, s) => sum + s.cost_usd, 0);
+  return stages.map(({ agent, cost_usd, estimated }) => {
+    const share = total > 0 ? ` (${Math.round((cost_usd / total) * 100)}%)` : "";
+    return `${agent} ${estimated ? "~" : ""}${formatCost(cost_usd)}${share}`;
+  });
 }
 
 export function formatDuration(ms: number): string {

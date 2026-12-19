@@ -1,10 +1,11 @@
 import path from "node:path";
 import { Box, Text, useWindowSize } from "ink";
-import type { ArchitectureMetrics } from "../../metrics/collector.ts";
+import { type ArchitectureMetrics, stageCosts } from "../../metrics/collector.ts";
 import {
   displayPath,
   formatCost,
   formatDuration,
+  formatStages,
   formatTokens,
   STATUS_LABELS,
 } from "../../output/format.ts";
@@ -28,6 +29,9 @@ export function DetailView({ finished, id, metrics, offset }: Props) {
   const trial = finished.result.results[id]?.trials.at(-1);
   const criteria = Object.entries(trial?.rubric_scores ?? {});
   const nameWidth = Math.max(0, ...criteria.map(([name]) => name.length));
+  // Runs from before 1.2 did not save this, but their event log has it.
+  const stages = formatStages(trial?.stages ?? (metrics && stageCosts(metrics)));
+  const stageLines = wrapItems(stages, columns - 4);
   return (
     <Box flexDirection="column" height={rows} overflow="hidden">
       <Panel title={ARCHITECTURE_LABELS[id]} color={COLORS[id]} width={columns} height={rows - 2}>
@@ -54,6 +58,9 @@ export function DetailView({ finished, id, metrics, offset }: Props) {
                   .map(([name, count]) => `${name}(${count})`)
                   .join(" ")}
               </Text>
+              {stageLines.map((line) => (
+                <Text key={line}>{line}</Text>
+              ))}
             </Box>
             <Box flexDirection="column" flexShrink={0}>
               {criteria.map(([name, points]) => (
@@ -76,7 +83,7 @@ export function DetailView({ finished, id, metrics, offset }: Props) {
             </Box>
             <ToolCallLog
               activity={metrics?.activity ?? []}
-              height={rows - criteria.length - 11}
+              height={rows - criteria.length - stageLines.length - 11}
               offset={offset}
             />
           </Box>
@@ -95,6 +102,17 @@ export function DetailView({ finished, id, metrics, offset }: Props) {
       />
     </Box>
   );
+}
+
+/** Breaks between items only. The height of the log depends on the number of lines. */
+function wrapItems(items: string[], width: number): string[] {
+  const lines: string[] = [];
+  for (const item of items) {
+    const longer = `${lines.at(-1)}  ${item}`;
+    if (lines.length > 0 && longer.length <= width) lines[lines.length - 1] = longer;
+    else lines.push(item);
+  }
+  return lines;
 }
 
 const lastLine = (text: string) => text.trim().split("\n").at(-1) ?? "";

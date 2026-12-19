@@ -7,12 +7,21 @@ import {
   NO_USAGE,
   type RunInfo,
   type RunStatus,
+  totalTokens,
   type Usage,
 } from "../types.ts";
+import type { StageResult } from "./types.ts";
 
 export interface Activity {
   agent: string;
   text: string;
+}
+
+interface Call {
+  /** Estimated usage of each agent that took part, in the order they first spoke. */
+  agents: Record<string, Usage>;
+  /** What the call really cost. Missing until it reports that. */
+  costUsd?: number;
 }
 
 export interface ArchitectureMetrics {
@@ -24,6 +33,7 @@ export interface ArchitectureMetrics {
   settled: Usage;
   /** Running estimates of calls still in flight, by call id. */
   live: Record<string, Usage>;
+  calls: Record<string, Call>;
   /** True once a call ended without reporting its usage. */
   partial: boolean;
   toolCalls: Record<string, number>;
@@ -47,6 +57,7 @@ export function newMetrics(id: ArchitectureId): ArchitectureMetrics {
     turns: 0,
     settled: NO_USAGE,
     live: {},
+    calls: {},
     partial: false,
     toolCalls: {},
     subagents: 0,
@@ -56,6 +67,35 @@ export function newMetrics(id: ArchitectureId): ArchitectureMetrics {
 
 export function usageOf(metrics: ArchitectureMetrics): Usage {
   return Object.values(metrics.live).reduce(addUsage, metrics.settled);
+}
+
+/**
+ * What each agent cost. A coordinator and its team share one call, which only
+ * reports a total, so that total is divided in proportion to their estimates.
+ */
+export function stageCosts({ calls }: ArchitectureMetrics): StageResult[] {
+  const stages = new Map<string, StageResult>();
+  for (const { agents, costUsd } of Object.values(calls)) {
+    const entries = Object.entries(agents);
+    const estimate = entries.reduce((sum, [, usage]) => sum + usage.costUsd, 0);
+    // A model without a listed price has no cost estimate, but it does have tokens.
+    const weigh = (usage: Usage) => (estimate > 0 ? usage.costUsd : totalTokens(usage));
+    const total = entries.reduce((sum, [, usage]) => sum + weigh(usage), 0);
+    for (const [agent, usage] of entries) {
+      const share = total > 0 ? weigh(usage) / total : 1 / entries.length;
+      const before = stages.get(agent);
+      stages.set(agent, {
+        agent,
+        cost_usd: (before?.cost_usd ?? 0) + (costUsd ?? estimate) * share,
+        estimated: before?.estimated || costUsd === undefined || entries.length > 1,
+      });
+    }
+  }
+  // Workers start at the same time, so the order they first spoke in means nothing.
+  const isWorker = ({ agent }: StageResult) => agent.startsWith("worker-");
+  const list = [...stages.values()];
+  const workers = list.filter(isWorker).sort((a, b) => a.agent.localeCompare(b.agent));
+  return list.map((stage) => (isWorker(stage) ? (workers.shift() ?? stage) : stage));
 }
 
 export function isEstimate(metrics: ArchitectureMetrics): boolean {
@@ -96,11 +136,10 @@ function applyAgentEvent(m: ArchitectureMetrics, event: AgentEvent): Architectur
         ...m,
         turns: m.turns + 1,
         phase: m.id === "hierarchical" ? hierarchicalPhase(event.agent) : m.phase,
-        live: {
-          ...m.live,
-          [event.callId]: addUsage(m.live[event.callId] ?? NO_USAGE, event.estimate),
-        },
+        ...addEstimate(m, event),
       };
+    case "output":
+      return { ...m, ...addEstimate(m, event) };
     case "tool":
       return {
         ...m,
@@ -113,15 +152,35 @@ function applyAgentEvent(m: ArchitectureMetrics, event: AgentEvent): Architectur
       return { ...m, subagents: m.subagents + 1 };
     case "call_end": {
       const { [event.callId]: estimate = NO_USAGE, ...live } = m.live;
+      // It may have ended before its agent said anything.
+      const agents =
+        m.calls[event.callId]?.agents ?? (event.agent ? { [event.agent]: NO_USAGE } : {});
       return {
         ...m,
         live,
+        calls: { ...m.calls, [event.callId]: { agents, costUsd: event.usage?.costUsd } },
         settled: addUsage(m.settled, event.usage ?? estimate),
         partial: m.partial || event.usage === null,
         model: event.model ?? m.model,
       };
     }
   }
+}
+
+function addEstimate(
+  { live, calls }: ArchitectureMetrics,
+  { callId, agent, estimate }: Extract<AgentEvent, { type: "turn" | "output" }>,
+): Pick<ArchitectureMetrics, "live" | "calls"> {
+  const agents = calls[callId]?.agents ?? {};
+  return {
+    live: { ...live, [callId]: addUsage(live[callId] ?? NO_USAGE, estimate) },
+    calls: {
+      ...calls,
+      [callId]: {
+        agents: { ...agents, [agent]: addUsage(agents[agent] ?? NO_USAGE, estimate) },
+      },
+    },
+  };
 }
 
 /** Control moves back and forth here, so the phase follows whoever spoke last. */

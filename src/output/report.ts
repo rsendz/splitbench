@@ -1,7 +1,14 @@
 import { mean, TIE_POINTS } from "../metrics/aggregator.ts";
 import type { ArchitectureResult, BenchmarkResult } from "../metrics/types.ts";
 import { ARCHITECTURE_LABELS, type ArchitectureId } from "../types.ts";
-import { COST_NOTE, formatCost, formatDuration, formatTokens, STATUS_LABELS } from "./format.ts";
+import {
+  COST_NOTE,
+  formatCost,
+  formatDuration,
+  formatStages,
+  formatTokens,
+  STATUS_LABELS,
+} from "./format.ts";
 
 export interface Row {
   id: ArchitectureId;
@@ -88,6 +95,16 @@ export function tieNote({ winner }: BenchmarkResult): string | undefined {
   return `Scores within ${TIE_POINTS} are a tie: ${names.join(", ")}. The cheapest of them wins.`;
 }
 
+/** Where the money went, for architectures with more than one agent. */
+function stageRows(result: BenchmarkResult): [label: string, stages: string][] {
+  return rows(result)
+    .map(({ id, label }): [string, string] => [
+      label,
+      formatStages(result.results[id]?.stages).join(", "),
+    ])
+    .filter(([, stages]) => stages);
+}
+
 function table(header: string[], body: string[][]): string {
   const widths = header.map((h, i) =>
     Math.max(h.length, ...body.map((row) => row[i]?.length ?? 0)),
@@ -119,6 +136,7 @@ export function textReport(result: BenchmarkResult): string {
     r.note,
   ]);
   const tie = tieNote(result);
+  const stages = stageRows(result);
   return [
     `${result.task}: ${result.description}`,
     subtitle(result),
@@ -129,6 +147,9 @@ export function textReport(result: BenchmarkResult): string {
     "",
     ...winnerLines(result).map(([label, value]) => `${`${label}:`.padEnd(15)}${value}`),
     ...(tie ? ["", tie] : []),
+    ...(stages.length > 0
+      ? ["", "Cost by agent", ...stages.map(([label, text]) => `  ${label.padEnd(12)}  ${text}`)]
+      : []),
     "",
     COST_NOTE[result.credential],
   ].join("\n");
@@ -136,6 +157,7 @@ export function textReport(result: BenchmarkResult): string {
 
 export function markdownReport(result: BenchmarkResult): string {
   const tie = tieNote(result);
+  const stages = stageRows(result);
   const entries = Object.entries(result.results) as [ArchitectureId, ArchitectureResult][];
   const line = (cells: string[]) => `| ${cells.join(" | ")} |`;
   const criteria = [...new Set(entries.flatMap(([, r]) => Object.keys(r.rubric_scores)))];
@@ -165,6 +187,9 @@ export function markdownReport(result: BenchmarkResult): string {
     ...criteria.map((name) =>
       line([name, ...entries.map(([, r]) => String(r.rubric_scores[name] ?? "-"))]),
     ),
+    ...(stages.length > 0
+      ? ["", "Cost by agent:", "", ...stages.map(([label, text]) => `- ${label}: ${text}`)]
+      : []),
     "",
     COST_NOTE[result.credential],
   ].join("\n")}\n`;

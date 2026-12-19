@@ -10,6 +10,7 @@ import {
   applyEvent,
   isEstimate,
   newMetrics,
+  stageCosts,
   usageOf,
 } from "../metrics/collector.ts";
 import type { BenchmarkResult, TrialResult } from "../metrics/types.ts";
@@ -266,6 +267,7 @@ class BenchmarkRun {
         score,
         cost_usd: usage.costUsd,
         estimated: isEstimate(metrics),
+        stages: stageCosts(metrics),
         latency_seconds: ((metrics.endedAt ?? 0) - (metrics.startedAt ?? 0)) / 1000,
         total_tokens: totalTokens(usage),
         input_tokens: tokensIn(usage),
