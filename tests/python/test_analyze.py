@@ -53,6 +53,16 @@ class AnalyzeTest(unittest.TestCase):
         self.assertAlmostEqual(pooled["score_stdev"], 1.414, places=3)
         self.assertEqual((other["model"], other["score"]), ("haiku", 1))
 
+    def test_keeps_runs_with_a_pipeline_retry_apart(self):
+        self.save(
+            result("a", {"pipeline": [trial()]}),
+            result("b", {"pipeline": [trial()]}, pipeline_retry=False),
+            result("c", {"pipeline": [trial()]}, pipeline_retry=True),
+        )
+        summaries = json.loads(self.run_command("summary", "--format", "json"))
+        self.assertEqual([(s["pipeline_retry"], s["trials"]) for s in summaries], [(False, 2), (True, 1)])
+        self.assertIn("with pipeline retry", self.run_command("summary"))
+
     def test_leaves_failed_trials_out_of_the_means(self):
         self.save(result("a", {"single": [trial(), trial(status="timeout", score=0)], "fan_out": [trial(status="error")]}))
         table = self.run_command("summary")

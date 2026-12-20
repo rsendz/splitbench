@@ -256,6 +256,49 @@ test.each([
   }
 });
 
+test("pipeline: with a retry, the verifier can send the work back once", async () => {
+  const said: string[] = [];
+  const pipeline = async (complete: boolean, pipelineRetry = true) => {
+    calls = [];
+    const { result } = await bench("pipeline", {
+      pipelineRetry,
+      onEvent: (e) => {
+        if (e.type === "arch" && e.event.type === "text") said.push(e.event.text);
+      },
+      script: async (call) => {
+        const retrying = call.prompt.includes("the verifier found problems");
+        if (retrying) await write(call, "done.txt", "x\n");
+        return roleOf(call) === "verifier"
+          ? { text: "text", output: { complete, report: "done.txt is missing" } }
+          : { text: `${roleOf(call)} report` };
+      },
+    });
+    return result;
+  };
+
+  const rejected = await pipeline(false);
+  const stages = ["analyzer", "planner", "implementer", "verifier"];
+  expect(calls.map(roleOf)).toEqual([...stages, "implementer"]);
+  expect(calls[3]?.options.outputFormat).toBeDefined();
+  expect(calls[4]?.prompt).toContain("done.txt is missing");
+  expect(said).toContain("done.txt is missing");
+  expect(calls[4]?.prompt).not.toContain("planner report");
+  expect(rejected).toMatchObject({ pipeline_retry: true, results: { pipeline: { score: 10 } } });
+  expect(rejected.results.pipeline?.stages?.map((s) => s.agent)).toEqual([
+    ...stages,
+    "implementer-retry",
+  ]);
+
+  await pipeline(true);
+  expect(calls.map(roleOf)).toEqual(stages);
+
+  // Off by default, and then nothing about the verifier may differ from before.
+  const plain = await pipeline(false, false);
+  expect(calls.map(roleOf)).toEqual(stages);
+  expect(calls[3]?.options.outputFormat).toBeUndefined();
+  expect(plain.pipeline_retry).toBe(false);
+});
+
 test("hierarchical: the cost is divided between the coordinator and its team", async () => {
   const reply = (id: string, length: number) => ({
     type: "assistant",

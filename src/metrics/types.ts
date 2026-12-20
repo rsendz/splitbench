@@ -83,6 +83,8 @@ export interface BenchmarkResult {
   max_budget_usd: number;
   judged: boolean;
   judge_cost_usd: number;
+  /** Whether the pipeline could send the work back once. Missing in runs from before 1.3. */
+  pipeline_retry?: boolean;
   /** The most each criterion can score. */
   rubric_points: Record<string, number>;
   /** Set when the run ended before every trial had finished. */

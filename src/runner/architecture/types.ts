@@ -11,6 +11,8 @@ export interface ArchitectureContext {
   /** A separate copy of the workspace, with its own `call`. */
   fork: (name: string) => Promise<Pick<ArchitectureContext, "workspace" | "call">>;
   remainingUsd: () => number;
+  /** Lets the pipeline act on a verifier that finds the task incomplete. */
+  pipelineRetry: boolean;
 }
 
 /** Resolves once the workspace holds the finished work. */

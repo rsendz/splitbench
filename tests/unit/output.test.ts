@@ -66,6 +66,13 @@ test("comparing points out what makes it unfair", () => {
   expect(text).not.toContain("Fan-Out");
 });
 
+test("a run with a pipeline retry says so, and is not compared silently", () => {
+  const retry = mockResult({ pipeline_retry: true });
+  expect(textReport(retry)).toContain("in parallel, with pipeline retry");
+  expect(compareReport(mockResult(), retry)).toContain("Only one of the runs let the pipeline");
+  expect(compareReport(mockResult(), mockResult({ pipeline_retry: false }))).not.toContain("retry");
+});
+
 test("finds runs by id, directory or file, newest first", async () => {
   const dir = await tempDir({ "unfinished/events.jsonl": "" });
   writeResult(path.join(dir, "run-1", "result.json"), mockResult());

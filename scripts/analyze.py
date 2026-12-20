@@ -32,7 +32,7 @@ METRICS = {
 }
 
 EXPORT_FIELDS = [
-    "run_id", "timestamp", "task", "model", "effort", "parallel", "judged", "architecture",
+    "run_id", "timestamp", "task", "model", "effort", "parallel", "judged", "pipeline_retry", "architecture",
     "trial", "status", "score", "cost_usd", "estimated", "latency_seconds", "total_tokens",
     "input_tokens", "cache_read_tokens", "cache_write_tokens", "output_tokens", "turns", "subagents",
 ]
@@ -46,10 +46,11 @@ class Group(NamedTuple):
     effort: str
     parallel: bool
     judged: bool
+    pipeline_retry: bool
 
     def __str__(self) -> str:
         order = "in parallel" if self.parallel else "in sequence"
-        return f"{self.task} ({self.model}, {self.effort} effort, {order}{', judged' if self.judged else ''})"
+        return f"{self.task} ({self.model}, {self.effort} effort, {order}{', judged' if self.judged else ''}{', with pipeline retry' if self.pipeline_retry else ''})"
 
 
 def find_results(paths: Iterable[Path]) -> Iterator[Path]:
@@ -72,7 +73,8 @@ def load_trials(paths: Iterable[Path]) -> list[dict]:
             sys.exit(f"{file} is not a splitbench result file")
         for architecture, summary in result["results"].items():
             for trial in summary["trials"]:
-                rows.append({**result, **trial, "architecture": architecture})
+                # Missing in runs from before 1.3.
+                rows.append({"pipeline_retry": False, **result, **trial, "architecture": architecture})
     if not rows:
         sys.exit("No results found.")
     return rows

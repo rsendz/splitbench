@@ -352,7 +352,8 @@ function describeInput(input: unknown, workspace: string): string {
   return "";
 }
 
-function oneLine(text: string): string {
+/** Short enough for one line of the activity log. */
+export function oneLine(text: string): string {
   return text.trim().replace(/\s+/g, " ").slice(0, 300);
 }
 

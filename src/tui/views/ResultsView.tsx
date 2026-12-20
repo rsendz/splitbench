@@ -29,6 +29,7 @@ export function ResultsView({ finished, selected, message, canRerun }: Props) {
             <Text dimColor>
               {result.model}, {result.effort} effort
               {result.repeat > 1 ? `, ${result.repeat} trials` : ""}
+              {result.pipeline_retry ? ", with pipeline retry" : ""}
             </Text>
           </Box>
           {result.stopped && <Text color="red">Stopped early. {result.stopped}</Text>}

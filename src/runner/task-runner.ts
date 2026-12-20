@@ -144,6 +144,7 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
       max_budget_usd: maxBudgetUsd,
       judged,
       judge_cost_usd: run.judgeCostUsd,
+      pipeline_retry: config.pipelineRetry && config.architectures.includes("pipeline"),
       rubric_points: Object.fromEntries(testCase.rubric.criteria.map((c) => [c.name, c.points])),
       stopped: everything.signal.aborted ? stopFrom(everything.signal.reason).message : undefined,
       results,
@@ -317,6 +318,7 @@ class BenchmarkRun {
           return { workspace: copy, call: callIn(copy) };
         },
         remainingUsd: () => allowance.remainingUsd,
+        pipelineRetry: this.options.config.pipelineRetry,
       });
       return { status: "success" };
     } catch (error) {

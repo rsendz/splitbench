@@ -70,6 +70,11 @@ plan for more than your own runs.
 The last column is the reasoning behind each design, not a finding. Finding out
 is what the tool is for.
 
+By default the pipeline ends with the verifier's report, whatever it says. With
+`--pipeline-retry`, a verifier that finds the task incomplete sends its report
+to a fresh implementer, once and within the same limits. Runs with and without
+it are not pooled or compared without saying so.
+
 Everything except the architecture is held constant. Every agent, subagents
 included, uses the same model, the same effort and the same base instructions.
 Budget and turn limits apply to an architecture as a whole, however many agents
@@ -110,6 +115,7 @@ The options of `run`:
 | `--timeout <seconds>` | from the test case | limit per architecture |
 | `-n, --repeat <n>` | `1` | trials of each architecture |
 | `--sequential` | | one architecture at a time |
+| `--pipeline-retry` | | if the pipeline's verifier finds the task incomplete, send it back to an implementer once |
 | `--judge` | | let a model score the criteria that call for judgment |
 | `--auth <source>` | `auto` | `auto`, `plan` or `api-key` |
 | `--allow-overage` | | keep going when a plan starts billing extra usage |

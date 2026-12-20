@@ -121,7 +121,7 @@ function table(header: string[], body: string[][]): string {
 
 function subtitle(result: BenchmarkResult): string {
   const repeats = result.repeat > 1 ? `, ${result.repeat} trials` : "";
-  return `${result.model}, ${result.effort} effort, ${result.parallel ? "in parallel" : "in sequence"}${repeats}`;
+  return `${result.model}, ${result.effort} effort, ${result.parallel ? "in parallel" : "in sequence"}${repeats}${result.pipeline_retry ? ", with pipeline retry" : ""}`;
 }
 
 /** What stays in the terminal once the UI closes, and all that --no-tui prints. */
@@ -200,6 +200,8 @@ export function compareReport(a: BenchmarkResult, b: BenchmarkResult): string {
   for (const key of ["task", "model", "effort", "parallel", "judged"] as const) {
     if (a[key] !== b[key]) warnings.push(`The runs differ in ${key}: ${a[key]} and ${b[key]}.`);
   }
+  if (Boolean(a.pipeline_retry) !== Boolean(b.pipeline_retry))
+    warnings.push("Only one of the runs let the pipeline retry.");
   const ids = (Object.keys(a.results) as ArchitectureId[]).filter((id) => b.results[id]);
   const change = (from: number, to: number) => {
     if (from === 0) return to === 0 ? "0%" : "n/a";

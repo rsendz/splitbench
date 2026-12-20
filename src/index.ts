@@ -38,6 +38,7 @@ program
   .option("--timeout <seconds>", "time per architecture", positive)
   .option("-n, --repeat <n>", "run everything n times and report the spread", positive)
   .option("--sequential", "one architecture at a time, for cleaner latency numbers")
+  .option("--pipeline-retry", "send the work back once if the pipeline's verifier rejects it")
   .option("--judge", "let a model score the criteria that call for judgment")
   .addOption(
     new Option("--auth <source>", "credential to use").choices(["auto", "plan", "api-key"]),
@@ -60,6 +61,7 @@ program
         repeat: flags.repeat,
         parallel: flags.sequential ? false : undefined,
         judge: flags.judge,
+        pipelineRetry: flags.pipelineRetry,
         auth: flags.auth,
         allowOverage: flags.allowOverage,
         outputDir: flags.dir,
