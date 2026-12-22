@@ -117,7 +117,7 @@ test("every query is cut off from the user's setup and boxed in", async () => {
       skills: [],
       persistSession: false,
       permissionMode: "dontAsk",
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       effort: "high",
       sandbox: { enabled: true, failIfUnavailable: true, allowUnsandboxedCommands: false },
     });

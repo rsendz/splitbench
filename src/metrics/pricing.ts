@@ -8,6 +8,7 @@ import type { Usage } from "../types.ts";
  * From https://platform.claude.com/docs/en/about-claude/pricing
  */
 const PRICES: [prefix: string, input: number, read: number, write: number, output: number][] = [
+  ["claude-sonnet-5-6", 2, 0.1, 4, 10],
   ["claude-sonnet-5-5", 2, 0.1, 4, 10],
   ["claude-sonnet-4-6", 3, 0.3, 6, 15],
   ["claude-haiku-5-5", 0.1, 0.01, 0.2, 0.5],

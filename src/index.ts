@@ -29,7 +29,7 @@ program
   .description("run a built-in test case, or one of your own from a JSON file")
   .argument("<test-case>", 'a name from "splitbench list", or a path')
   .option("-a, --arch <list>", "architectures to run: single,pipeline,fan-out,hierarchical")
-  .option("-m, --model <model>", "model for every agent (default: claude-sonnet-5-5)")
+  .option("-m, --model <model>", "model for every agent (default: claude-sonnet-5-6)")
   .addOption(
     new Option("-e, --effort <level>", "effort for every agent (default: high)").choices(EFFORTS),
   )

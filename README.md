@@ -108,7 +108,7 @@ The options of `run`:
 | Option | Default | |
 | --- | --- | --- |
 | `-a, --arch <list>` | all four | any of `single,pipeline,fan-out,hierarchical` |
-| `-m, --model <model>` | `claude-sonnet-5-5` | an alias or a full model id |
+| `-m, --model <model>` | `claude-sonnet-5-6` | an alias or a full model id |
 | `-e, --effort <level>` | `high` | `low`, `medium`, `high`, `xhigh` or `max` |
 | `-b, --budget <usd>` | from the test case | limit per architecture |
 | `-t, --max-turns <n>` | from the test case | limit per architecture |

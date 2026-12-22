@@ -37,7 +37,7 @@ export type Config = Required<Omit<Settings, "maxTurns" | "maxBudgetUsd" | "time
   Pick<Settings, "maxTurns" | "maxBudgetUsd" | "timeoutSeconds">;
 
 const DEFAULTS: Config = {
-  model: "claude-sonnet-5-5",
+  model: "claude-sonnet-5-6",
   effort: "high",
   architectures: [...ARCHITECTURES],
   parallel: true,

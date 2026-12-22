@@ -43,7 +43,7 @@ export function mockResult(changes: Partial<BenchmarkResult> = {}): BenchmarkRes
     splitbench_version: "0.1.0",
     task: "demo",
     description: "A demo",
-    model: "claude-sonnet-5-5",
+    model: "claude-sonnet-5-6",
     effort: "high",
     credential: "plan",
     parallel: true,
