@@ -105,6 +105,14 @@ function stageRows(result: BenchmarkResult): [label: string, stages: string][] {
     .filter(([, stages]) => stages);
 }
 
+/** Trials of a resumed run did not share the machine, the hour or the rate limit. */
+export function resumedNote({ resumed, splitbench_version }: BenchmarkResult): string | undefined {
+  if (!resumed) return undefined;
+  const days = [...new Set(resumed.map((r) => r.timestamp.slice(0, 10)))];
+  const mixed = resumed.some((r) => r.splitbench_version !== splitbench_version);
+  return `Resumed on ${days.join(", ")}. Not everything ran at the same time, so compare latencies with care.${mixed ? " Part of it ran on another version of splitbench." : ""}`;
+}
+
 function table(header: string[], body: string[][]): string {
   const widths = header.map((h, i) =>
     Math.max(h.length, ...body.map((row) => row[i]?.length ?? 0)),
@@ -137,10 +145,12 @@ export function textReport(result: BenchmarkResult): string {
   ]);
   const tie = tieNote(result);
   const stages = stageRows(result);
+  const resumed = resumedNote(result);
   return [
     `${result.task}: ${result.description}`,
     subtitle(result),
     ...(result.stopped ? ["", `Stopped early. ${result.stopped}`] : []),
+    ...(resumed ? ["", resumed] : []),
     ...(slept ? ["", "The computer slept during this run. Do it again before trusting it."] : []),
     "",
     table(["  Architecture", "Score", "Cost", "Latency", "Tokens", ""], body),
@@ -158,6 +168,7 @@ export function textReport(result: BenchmarkResult): string {
 export function markdownReport(result: BenchmarkResult): string {
   const tie = tieNote(result);
   const stages = stageRows(result);
+  const resumed = resumedNote(result);
   const entries = Object.entries(result.results) as [ArchitectureId, ArchitectureResult][];
   const line = (cells: string[]) => `| ${cells.join(" | ")} |`;
   const criteria = [...new Set(entries.flatMap(([, r]) => Object.keys(r.rubric_scores)))];
@@ -167,6 +178,7 @@ export function markdownReport(result: BenchmarkResult): string {
     result.description,
     "",
     `Run \`${result.run_id}\`: ${subtitle(result)}.${result.stopped ? ` Stopped early: ${result.stopped}` : ""}`,
+    ...(resumed ? ["", resumed] : []),
     "",
     line([...HEADERS, "Status"]),
     line([...HEADERS, "Status"].map(() => "---")),

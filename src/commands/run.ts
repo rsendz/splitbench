@@ -1,11 +1,12 @@
 import { CREDENTIAL_LABELS, detectCredential } from "../auth.ts";
 import type { Config } from "../config.ts";
-import { loadTestCase } from "../eval/rubric.ts";
+import { loadTestCase, type TestCase } from "../eval/rubric.ts";
 import { displayPath } from "../output/format.ts";
 import { writeResult } from "../output/json-writer.ts";
 import { plainReporter } from "../output/plain.ts";
 import { textReport } from "../output/report.ts";
 import { assertSandboxAvailable } from "../runner/isolation.ts";
+import { missingTrials, type Previous } from "../runner/resume.ts";
 import { type Benchmark, runBenchmark } from "../runner/task-runner.ts";
 import { Stop } from "../sdk/query-wrapper.ts";
 import { openUi } from "../tui/render.tsx";
@@ -19,8 +20,15 @@ export interface RunOptions {
 
 /** Returns the exit code. */
 export async function runCommand(name: string, options: RunOptions): Promise<number> {
-  const { config, output } = options;
-  const testCase = loadTestCase(name);
+  return benchmarkCommand(loadTestCase(name), options);
+}
+
+/** Also what `splitbench resume` does, with a previous run to add to. */
+export async function benchmarkCommand(
+  testCase: TestCase,
+  options: RunOptions & { previous?: Previous },
+): Promise<number> {
+  const { config, output, previous } = options;
   await assertSandboxAvailable();
   const credential = await detectCredential(config.auth);
   const both = credential === "api_key" && config.auth === "auto";
@@ -31,12 +39,13 @@ export async function runCommand(name: string, options: RunOptions): Promise<num
     const controller = new AbortController();
     const stop = () => controller.abort(new Stop("cancelled", "Cancelled"));
     for (const name of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.once(name, stop);
-    const request = { testCase, config, credential, signal: controller.signal };
+    const request = { testCase, config, credential, previous, signal: controller.signal };
     let again = false;
     try {
       if (options.tui) {
-        const ui = openUi({ onStop: stop, canRerun: true });
+        const ui = openUi({ onStop: stop, canRerun: !previous });
         try {
+          previous?.events.forEach(ui.store.dispatch);
           benchmark = await runBenchmark({ ...request, onEvent: ui.store.dispatch });
           // Someone who quit midway wants out, not a results screen.
           again = !controller.signal.aborted && (await ui.finish(benchmark)) === "rerun";
@@ -45,7 +54,8 @@ export async function runCommand(name: string, options: RunOptions): Promise<num
         }
       } else {
         console.error(using);
-        const report = plainReporter(config.verbose, (line) => console.error(line));
+        const print = (line: string) => console.error(line);
+        const report = plainReporter(config.verbose, print, previous?.events);
         benchmark = await runBenchmark({ ...request, onEvent: report });
       }
     } finally {
@@ -59,6 +69,8 @@ export async function runCommand(name: string, options: RunOptions): Promise<num
   if (output) writeResult(output, result);
   if (options.tui) console.log(`${using}\n`);
   console.log(`${textReport(result)}\n\nSaved to ${displayPath(directory)}`);
+  if (missingTrials(result) > 0)
+    console.log(`Finish it with: splitbench resume ${displayPath(directory)}`);
   if (result.stopped) return 130;
   return Object.values(result.results).some((r) => r.successes > 0) ? 0 : 1;
 }

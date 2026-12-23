@@ -2,14 +2,21 @@ import { expect, test } from "vitest";
 import { deviation, pickWinners, summarize } from "../../src/metrics/aggregator.ts";
 import {
   applyEvent,
+  EMPTY_RUN,
   isEstimate,
   newMetrics,
+  reduceRun,
   stageCosts,
   usageOf,
 } from "../../src/metrics/collector.ts";
 import { estimateCost } from "../../src/metrics/pricing.ts";
 import type { TrialResult } from "../../src/metrics/types.ts";
-import { type ArchitectureEvent, NO_USAGE } from "../../src/types.ts";
+import {
+  type ArchitectureEvent,
+  type LoggedEvent,
+  NO_USAGE,
+  type RunInfo,
+} from "../../src/types.ts";
 
 const usage = (outputTokens: number, costUsd: number) => ({ ...NO_USAGE, outputTokens, costUsd });
 const play = (events: ArchitectureEvent[]) =>
@@ -131,6 +138,18 @@ function trial(changes: Partial<TrialResult>): TrialResult {
     ...changes,
   };
 }
+
+test("a trial that only some still have to run leaves the others alone", () => {
+  const info = { architectures: ["single", "pipeline"] } as RunInfo;
+  const at = 0;
+  const state = [
+    { at, type: "run", info },
+    { at, type: "arch", arch: "single", event: { type: "graded", score: 9 } },
+    { at, type: "arch", arch: "pipeline", event: { type: "graded", score: 5 } },
+    { at, type: "trial", trial: 1, architectures: ["pipeline"] },
+  ].reduce((s, e) => reduceRun(s, e as LoggedEvent), EMPTY_RUN);
+  expect(state.metrics.map((m) => m.score)).toEqual([9, undefined]);
+});
 
 test("averages trials and measures their spread", () => {
   const result = summarize([

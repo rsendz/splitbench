@@ -209,7 +209,13 @@ export function reduceRun(state: RunState, entry: LoggedEvent): RunState {
     case "run":
       return { ...next, info: entry.info, metrics: entry.info.architectures.map(newMetrics) };
     case "trial":
-      return { ...next, trial: entry.trial, metrics: state.metrics.map((m) => newMetrics(m.id)) };
+      return {
+        ...next,
+        trial: entry.trial,
+        metrics: state.metrics.map((m) =>
+          (entry.architectures?.includes(m.id) ?? true) ? newMetrics(m.id) : m,
+        ),
+      };
     case "notice":
       return { ...next, notice: entry.message };
     case "done":

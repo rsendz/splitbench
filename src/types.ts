@@ -85,7 +85,8 @@ export interface RunInfo {
 /** One line of the event log. `at` is milliseconds since the run started. */
 export type LoggedEvent =
   | { at: number; type: "run"; info: RunInfo }
-  | { at: number; type: "trial"; trial: number }
+  /** `architectures` is set in a resumed run, where the others already have this trial. */
+  | { at: number; type: "trial"; trial: number; architectures?: ArchitectureId[] }
   | { at: number; type: "notice"; message: string }
   | { at: number; type: "arch"; arch: ArchitectureId; event: ArchitectureEvent }
   | { at: number; type: "done" };

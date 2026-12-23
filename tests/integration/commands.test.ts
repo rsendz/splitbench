@@ -4,13 +4,17 @@ import { execa } from "execa";
 import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { initCommand } from "../../src/commands/init.ts";
 import { replayCommand } from "../../src/commands/replay.ts";
+import { resumeCommand } from "../../src/commands/resume.ts";
 import { runCommand } from "../../src/commands/run.ts";
 import { loadConfig } from "../../src/config.ts";
+import { EMPTY_RUN, reduceRun } from "../../src/metrics/collector.ts";
+import { readEventLog } from "../../src/output/event-log.ts";
 import { readResult, writeResult } from "../../src/output/json-writer.ts";
 import { PACKAGE_ROOT } from "../../src/paths.ts";
+import type { LoggedEvent } from "../../src/types.ts";
 import { mockResult } from "../fixtures/mock-result.ts";
 import { tempDir } from "../helpers.ts";
-import { type FakeResult, fakeQuery } from "./fake-sdk.ts";
+import { type FakeCall, type FakeResult, fakeQuery } from "./fake-sdk.ts";
 
 const fake = vi.hoisted(() => ({
   query: undefined as unknown,
@@ -115,6 +119,121 @@ test("quitting the live view skips the results and exits with 130", async () => 
   expect(finish).not.toHaveBeenCalled();
 });
 
+/** A plan limit in the second trial: the single agent finished it, the pipeline did not. */
+async function interrupted() {
+  const { dir, file, outputDir } = await setUp();
+  const calls: FakeCall[] = [];
+  const isSingle = (call: FakeCall) =>
+    !/stage of a pipeline/.test(String(call.options.systemPrompt));
+  let limited = true;
+  fake.query = fakeQuery(
+    async (call) => {
+      if (isSingle(call) || !limited || calls.filter((c) => !isSingle(c)).length <= 4) {
+        return { costUsd: limited ? 0.1 : 0.3 };
+      }
+      const rate_limit_info = { status: "rejected" };
+      return { hang: true, messages: [{ type: "rate_limit_event", rate_limit_info }] };
+    },
+    calls,
+    PLAN,
+  );
+  const config = loadConfig(
+    { architectures: ["single", "pipeline"], outputDir, repeat: 3, parallel: false, maxTurns: 40 },
+    {},
+    dir,
+  );
+  // In sequence, the second trial starts with the pipeline, so nothing of it is left.
+  expect(await runCommand(file, { config, tui: false })).toBe(130);
+  limited = false;
+  calls.length = 0;
+  const [id = ""] = await fs.readdir(outputDir);
+  const resultFile = path.join(outputDir, id, "result.json");
+  const resume = () => resumeCommand(id, { settings: { outputDir }, tui: false });
+  // Leaves out the check for credentials, which sends no prompt.
+  const agentCalls = () => calls.filter((c) => typeof c.prompt === "string");
+  return { dir, file, id, outputDir, resultFile, resume, agentCalls };
+}
+
+test("resume runs only what is missing, and adds it to the same run", async () => {
+  const { id, outputDir, resultFile, resume, agentCalls } = await interrupted();
+  expect(printed).toContain("Finish it with: splitbench resume");
+  const before = readResult(resultFile);
+  expect(before.stopped).toMatch(/usage limit/);
+  const kept = before.results.single?.trials[0];
+  expect(kept?.status).toBe("success");
+
+  printed = "";
+  expect(await resume()).toBe(0);
+  // Two trials of one agent and two of four stages.
+  expect(agentCalls()).toHaveLength(10);
+  expect(agentCalls()[0]?.options.maxTurns).toBe(40);
+  expect(await fs.readdir(outputDir)).toEqual([id]);
+  const after = readResult(resultFile);
+  expect(after.stopped).toBeUndefined();
+  expect(after).toMatchObject({ run_id: id, timestamp: before.timestamp, repeat: 3 });
+  expect(after.resumed).toHaveLength(1);
+  expect(after.results.single?.trials[0]).toEqual(kept);
+  for (const r of Object.values(after.results)) {
+    expect(r.trials.map((t) => [t.trial, t.status])).toEqual([
+      [1, "success"],
+      [2, "success"],
+      [3, "success"],
+    ]);
+  }
+  expect(printed).toContain("compare latencies with care");
+  expect(printed).not.toContain("Trial 1");
+
+  // The log reads like one run, without the attempt that was cut off.
+  const events = readEventLog(path.join(outputDir, id, "events.jsonl"));
+  expect(events.map((e) => e.at)).toEqual(events.map((e) => e.at).toSorted((a, b) => a - b));
+  expect(events.filter((e) => e.type === "done")).toHaveLength(1);
+  const ends = events.filter((e) => e.type === "arch" && e.event.type === "end");
+  expect(ends).toHaveLength(6);
+
+  await expect(resume()).rejects.toThrow(/Nothing to resume/);
+});
+
+test("resume refuses when the project or the test case has changed", async () => {
+  const { dir, file, resultFile, resume, agentCalls } = await interrupted();
+  const before = await fs.readFile(resultFile, "utf8");
+  await fs.writeFile(path.join(dir, "app", "a.txt"), "different");
+  await expect(resume()).rejects.toThrow(/project in .* has changed/);
+  await fs.writeFile(path.join(dir, "app", "a.txt"), "a");
+  const changed = (await fs.readFile(file, "utf8")).replace("Do it", "Do it well");
+  await fs.writeFile(file, changed);
+  await expect(resume()).rejects.toThrow(/demo has changed/);
+  expect(agentCalls()).toHaveLength(0);
+  expect(await fs.readFile(resultFile, "utf8")).toBe(before);
+});
+
+test("a run keeps its limits: hitting its own is a result, not an interruption", async () => {
+  const { file, config, outputDir } = await setUp({ turns: 9 });
+  await runCommand(file, { config: { ...config, maxTurns: 2 }, tui: false });
+  const [id = ""] = await fs.readdir(outputDir);
+  expect(printed).toContain("Hit turn limit");
+  expect(printed).not.toContain("splitbench resume");
+  await expect(resumeCommand(id, { settings: { outputDir }, tui: false })).rejects.toThrow(
+    /Nothing to resume/,
+  );
+});
+
+test("the live view of a resumed run starts with what was already there", async () => {
+  const { id, outputDir } = await interrupted();
+  const seen: LoggedEvent[] = [];
+  const open = vi.fn(() => ({
+    store: { dispatch: (e: LoggedEvent) => seen.push(e) },
+    finish: async () => "quit",
+    close: () => {},
+  }));
+  fake.openUi = open;
+  await resumeCommand(id, { settings: { outputDir }, tui: true });
+  expect(open).toHaveBeenCalledWith(expect.objectContaining({ canRerun: false }));
+  expect(seen[0]?.type).toBe("run");
+  const state = seen.reduce(reduceRun, EMPTY_RUN);
+  expect(state.metrics.map((m) => m.status)).toEqual(["success", "success"]);
+  expect(seen).toEqual(readEventLog(path.join(outputDir, id, "events.jsonl")));
+});
+
 test("replay shows a past run in both views", async () => {
   const { file, config, outputDir } = await setUp();
   await runCommand(file, { config, tui: false });
@@ -179,6 +298,7 @@ test("the command line lists, compares and rejects bad input", async () => {
     [["run", "fix-async-bug", "--arch", "swarm"], /architectures/],
     [["run", "fix-async-bug", "--budget", "0"], /above 0/],
     [["compare", "x", "y", "--dir", dir], /No run called/],
+    [["resume", "run-1", "--dir", dir], /Nothing to resume/],
   ] as const) {
     const { exitCode, stderr } = await cli(...args);
     expect(exitCode, args.join(" ")).toBe(1);

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { loadConfig, type Settings } from "../../src/config.ts";
 import { parseTestCase } from "../../src/eval/rubric.ts";
 import { readEventLog } from "../../src/output/event-log.ts";
@@ -424,7 +424,9 @@ test("overage goes ahead when allowed", async () => {
 });
 
 test("cancelling saves what there is and cleans up", async () => {
-  const before = await leftovers();
+  // Other test files create and remove runs in the usual place at the same time.
+  vi.stubEnv("TMPDIR", await tempDir());
+  onTestFinished(() => void vi.unstubAllEnvs());
   const controller = new AbortController();
   const { result } = await bench(["single", "pipeline"], {
     signal: controller.signal,
@@ -435,7 +437,7 @@ test("cancelling saves what there is and cleans up", async () => {
   });
   expect(result.stopped).toBe("Cancelled");
   expect(result.results.single?.trials[0]?.status).toBe("cancelled");
-  expect(await leftovers()).toEqual(before);
+  expect(await leftovers()).toEqual([]);
 });
 
 test("repeats rotate who goes first when run in sequence", async () => {

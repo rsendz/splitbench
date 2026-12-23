@@ -1,6 +1,6 @@
 import { Box, Text, useWindowSize } from "ink";
 import { COST_NOTE, displayPath } from "../../output/format.ts";
-import { tieNote, winnerLines } from "../../output/report.ts";
+import { resumedNote, tieNote, winnerLines } from "../../output/report.ts";
 import type { ArchitectureId } from "../../types.ts";
 import { ComparisonTable } from "../components/ComparisonTable.tsx";
 import { Panel } from "../components/Panel.tsx";
@@ -19,6 +19,7 @@ export function ResultsView({ finished, selected, message, canRerun }: Props) {
   const { result, directory } = finished;
   const width = Math.min(columns, 92);
   const tie = tieNote(result);
+  const resumed = resumedNote(result);
   return (
     <Box flexDirection="column">
       <Panel title="splitbench results" width={width}>
@@ -33,6 +34,7 @@ export function ResultsView({ finished, selected, message, canRerun }: Props) {
             </Text>
           </Box>
           {result.stopped && <Text color="red">Stopped early. {result.stopped}</Text>}
+          {resumed && <Text>{resumed}</Text>}
           <ComparisonTable result={result} selected={selected} />
           <Box flexDirection="column">
             {winnerLines(result).map(([label, value]) => (

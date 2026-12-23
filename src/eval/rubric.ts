@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
@@ -114,6 +115,25 @@ export function parseTestCase(value: unknown, file: string): TestCase {
     targetDir: directory(data.target_dir, "target_dir"),
     hiddenTests: data.hidden_tests && directory(data.hidden_tests, "hidden_tests"),
   };
+}
+
+/** Changes with anything that affects the task or its grading, except the project itself. */
+export function fingerprint(testCase: TestCase): string {
+  const { file: _, targetDir: __, hiddenTests, ...definition } = testCase;
+  const hash = createHash("sha256").update(JSON.stringify(definition));
+  if (hiddenTests) {
+    const names = fs.readdirSync(hiddenTests, { recursive: true, encoding: "utf8" }).sort();
+    for (const name of names) {
+      const full = path.join(hiddenTests, name);
+      if (fs.statSync(full).isFile()) hash.update(`\0${name}\0`).update(fs.readFileSync(full));
+    }
+  }
+  return hash.digest("hex");
+}
+
+/** What `loadTestCase` needs to find it again, from any directory. */
+export function reference({ file, name }: TestCase): string {
+  return file === path.join(BUILT_IN_CASES, `${name}.json`) ? name : file;
 }
 
 export function builtInCases(): TestCase[] {

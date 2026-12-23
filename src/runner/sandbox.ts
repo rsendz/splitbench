@@ -102,10 +102,17 @@ export class RunRoot {
     target: string,
     setup: string | undefined,
     signal: AbortSignal,
-  ): Promise<Workspace> {
+  ): Promise<Workspace & { tree: string }> {
     const base = this.at("base");
     await fs.mkdir(base.dir, { recursive: true });
     await copyTarget(target, base.dir);
+    await execa("git", ["init", "-q", "--bare", "-b", "main", base.gitDir], { env: GIT_ENV });
+    await git(base, ["config", "core.bare", "false"]);
+    await fs.mkdir(path.join(base.gitDir, "info"), { recursive: true });
+    await fs.writeFile(path.join(base.gitDir, "info", "exclude"), "node_modules\n.DS_Store\n");
+    await git(base, ["add", "-A"]);
+    // Before setup, which may not produce the same files every time.
+    const tree = (await git(base, ["write-tree"])).stdout.trim();
     if (setup) {
       const result = await execa(setup, {
         shell: true,
@@ -119,13 +126,9 @@ export class RunRoot {
       }
       signal.throwIfAborted();
     }
-    await execa("git", ["init", "-q", "--bare", "-b", "main", base.gitDir], { env: GIT_ENV });
-    await git(base, ["config", "core.bare", "false"]);
-    await fs.mkdir(path.join(base.gitDir, "info"), { recursive: true });
-    await fs.writeFile(path.join(base.gitDir, "info", "exclude"), "node_modules\n.DS_Store\n");
     await commitAll(base, "base");
     await git(base, ["tag", "base"]);
-    return base;
+    return { ...base, tree };
   }
 
   async clone(from: Workspace, name: string): Promise<Workspace> {

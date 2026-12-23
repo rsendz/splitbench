@@ -50,8 +50,9 @@ says which one is in use.
 
 A full run is four agents working at once, which can take a real bite out of a
 plan's five hour window. When the limit is reached, splitbench stops, saves
-and grades what it has, and tells you when the limit resets. It also stops before a plan
-starts billing for extra usage, unless you pass `--allow-overage`.
+and grades what it has, and tells you when the limit resets. After that,
+`splitbench resume` finishes the run. It also stops before a plan starts billing
+for extra usage, unless you pass `--allow-overage`.
 
 Anthropic recommends API keys for anything built on the SDK, and does not let
 other products offer Claude login. Read their
@@ -96,6 +97,7 @@ crashed is still graded, but it cannot win.
 
 ```
 splitbench run <test-case>       run a built-in test case, or a JSON file of your own
+splitbench resume <run>          finish a run that was cancelled or hit a plan limit
 splitbench list                  list the built-in test cases
 splitbench init                  create a test case by answering a few questions
 splitbench history               list past runs
@@ -122,6 +124,13 @@ The options of `run`:
 | `--no-tui` | | plain lines, for CI and pipes |
 | `-o, --output <file>` | | also write the result JSON here |
 | `--keep` | | keep the agents' working copies |
+
+`splitbench resume` uses the settings the run was started with. It keeps every
+trial that finished, including those that hit their own turn, budget or time
+limit, and runs the ones that were cut off or never started. If the project, the
+test case or its hidden tests have changed since, it refuses, because the results
+would not be comparable. The report says that the run was resumed, since latency
+depends on what else is running at the time.
 
 Settings you use every time can go in `splitbench.config.json`, in the
 directory you run it from:

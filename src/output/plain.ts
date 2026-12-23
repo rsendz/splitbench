@@ -1,10 +1,17 @@
-import { elapsedMs, type RunState, reduceRun, usageOf } from "../metrics/collector.ts";
+import { EMPTY_RUN, elapsedMs, reduceRun, usageOf } from "../metrics/collector.ts";
 import { ARCHITECTURE_LABELS, type LoggedEvent } from "../types.ts";
 import { formatCost, formatDuration, STATUS_LABELS } from "./format.ts";
 
-/** Progress as plain lines, for CI and pipes. `verbose` adds every tool call. */
-export function plainReporter(verbose: boolean, print: (line: string) => void) {
-  let state: RunState = { trial: 1, now: 0, done: false, metrics: [] };
+/**
+ * Progress as plain lines, for CI and pipes. `verbose` adds every tool call.
+ * `history` is what happened before a run was resumed, which is not printed again.
+ */
+export function plainReporter(
+  verbose: boolean,
+  print: (line: string) => void,
+  history: LoggedEvent[] = [],
+) {
+  let state = history.reduce(reduceRun, EMPTY_RUN);
   return (entry: LoggedEvent) => {
     state = reduceRun(state, entry);
     if (entry.type === "notice") print(entry.message);

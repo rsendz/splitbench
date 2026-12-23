@@ -87,6 +87,14 @@ export interface BenchmarkResult {
   pipeline_retry?: boolean;
   /** The most each criterion can score. */
   rubric_points: Record<string, number>;
+  /** What `splitbench resume` needs to carry on. Missing in runs from before 1.4. */
+  timeout_seconds?: number;
+  /** A name if it is built in, otherwise a path. */
+  test_case?: { path: string; sha256: string };
+  /** Identifies the files the agents started from. */
+  project_tree?: string;
+  /** Every time the run was resumed. */
+  resumed?: { timestamp: string; splitbench_version: string }[];
   /** Set when the run ended before every trial had finished. */
   stopped?: string;
   results: Partial<Record<ArchitectureId, ArchitectureResult>>;

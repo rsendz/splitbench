@@ -2,6 +2,7 @@
 import { Command, InvalidArgumentError, Option } from "commander";
 import { initCommand } from "./commands/init.ts";
 import { replayCommand } from "./commands/replay.ts";
+import { resumeCommand } from "./commands/resume.ts";
 import { runCommand } from "./commands/run.ts";
 import { loadConfig, parseSettings, type Settings, UserError } from "./config.ts";
 import { builtInCases } from "./eval/rubric.ts";
@@ -22,6 +23,9 @@ const positive = (value: string) => {
   return number;
 };
 
+const OVERAGE = "keep going when a Claude plan starts billing extra usage";
+const authOption = () =>
+  new Option("--auth <source>", "credential to use").choices(["auto", "plan", "api-key"]);
 const outputDir = () => new Option("--dir <path>", "where results are kept");
 
 program
@@ -40,10 +44,8 @@ program
   .option("--sequential", "one architecture at a time, for cleaner latency numbers")
   .option("--pipeline-retry", "send the work back once if the pipeline's verifier rejects it")
   .option("--judge", "let a model score the criteria that call for judgment")
-  .addOption(
-    new Option("--auth <source>", "credential to use").choices(["auto", "plan", "api-key"]),
-  )
-  .option("--allow-overage", "keep going when a Claude plan starts billing extra usage")
+  .addOption(authOption())
+  .option("--allow-overage", OVERAGE)
   .option("--no-tui", "print plain lines instead of the live view")
   .option("-o, --output <file>", "also write the result JSON to this file")
   .addOption(outputDir())
@@ -72,6 +74,31 @@ program
     );
     process.exitCode = await runCommand(testCase, {
       config: loadConfig(settings),
+      tui: flags.tui && isInteractive(),
+      output: flags.output,
+    });
+  });
+
+program
+  .command("resume")
+  .description("finish a run that was cancelled or hit a plan limit, with its own settings")
+  .argument("<run>", "a run id or directory")
+  .addOption(authOption())
+  .option("--allow-overage", OVERAGE)
+  .option("--no-tui", "print plain lines instead of the live view")
+  .option("-o, --output <file>", "also write the result JSON to this file")
+  .addOption(outputDir())
+  .option("--keep", "keep the agents' working copies")
+  .option("--verbose", "print every tool call (with --no-tui)")
+  .action(async (run: string, flags) => {
+    process.exitCode = await resumeCommand(run, {
+      settings: {
+        auth: flags.auth,
+        allowOverage: flags.allowOverage,
+        outputDir: flags.dir,
+        keepWorkspaces: flags.keep,
+        verbose: flags.verbose,
+      },
       tui: flags.tui && isInteractive(),
       output: flags.output,
     });

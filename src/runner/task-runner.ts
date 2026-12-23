@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { Config } from "../config.ts";
+import { type Config, UserError } from "../config.ts";
 import { grade } from "../eval/engine.ts";
 import { judge } from "../eval/judge.ts";
-import type { TestCase } from "../eval/rubric.ts";
+import { fingerprint, reference, type TestCase } from "../eval/rubric.ts";
 import { pickWinners, summarize } from "../metrics/aggregator.ts";
 import {
   type ArchitectureMetrics,
@@ -36,6 +36,7 @@ import { runPipeline } from "./architecture/pipeline.ts";
 import { runSingle } from "./architecture/single.ts";
 import type { ArchitectureRunner } from "./architecture/types.ts";
 import type { Boundary } from "./isolation.ts";
+import type { Previous } from "./resume.ts";
 import { getDiff, RunRoot, type Workspace } from "./sandbox.ts";
 import { keepAwake, SleepWatch } from "./sleep.ts";
 
@@ -55,6 +56,8 @@ export interface BenchmarkOptions {
   credential: Credential;
   onEvent: (entry: LoggedEvent) => void;
   signal: AbortSignal;
+  /** Adds what is missing to this run instead of starting a new one. */
+  previous?: Previous;
 }
 
 export interface Benchmark {
@@ -63,12 +66,15 @@ export interface Benchmark {
 }
 
 export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark> {
-  const { testCase, config, credential, signal } = options;
+  const { testCase, config, credential, signal, previous } = options;
   const started = new Date();
-  const runId = newRunId(started);
-  const directory = path.resolve(config.outputDir, runId);
+  // Now, because the files could be edited during the run.
+  const sha256 = fingerprint(testCase);
+  const runId = previous?.result.run_id ?? newRunId(started);
+  const directory = previous?.directory ?? path.resolve(config.outputDir, runId);
   await fs.mkdir(directory, { recursive: true });
   const log = new EventLog(path.join(directory, EVENTS_FILE));
+  for (const entry of previous?.events ?? []) log.write(entry);
   const root = await RunRoot.create();
 
   // Aborted by the user, or by the first architecture to hit the plan's limit.
@@ -81,7 +87,9 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
     log.write(entry);
     options.onEvent(entry);
   };
-  const now = () => Date.now() - started.getTime();
+  // A resumed run carries on where its log ends, as if no time had passed.
+  const before = previous?.events.at(-1)?.at ?? 0;
+  const now = () => before + Date.now() - started.getTime();
   const letSleep = keepAwake();
   const sleep = new SleepWatch((ms) =>
     send({
@@ -92,6 +100,7 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
   );
   const maxTurns = config.maxTurns ?? testCase.max_turns;
   const maxBudgetUsd = config.maxBudgetUsd ?? testCase.max_budget_usd;
+  const timeoutSeconds = config.timeoutSeconds ?? testCase.timeout_seconds;
   const run = new BenchmarkRun({
     ...options,
     root,
@@ -102,27 +111,29 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
     sleep,
     maxTurns,
     maxBudgetUsd,
-    timeoutSeconds: config.timeoutSeconds ?? testCase.timeout_seconds,
+    timeoutSeconds,
   });
 
   try {
-    send({
-      at: now(),
-      type: "run",
-      info: {
-        runId,
-        task: testCase.name,
-        description: testCase.description,
-        model: config.model,
-        effort: config.effort,
-        credential,
-        architectures: config.architectures,
-        maxTurns,
-        maxBudgetUsd,
-        repeat: config.repeat,
-        parallel: config.parallel,
-      },
-    });
+    if (!previous) {
+      send({
+        at: now(),
+        type: "run",
+        info: {
+          runId,
+          task: testCase.name,
+          description: testCase.description,
+          model: config.model,
+          effort: config.effort,
+          credential,
+          architectures: config.architectures,
+          maxTurns,
+          maxBudgetUsd,
+          repeat: config.repeat,
+          parallel: config.parallel,
+        },
+      });
+    }
     const trials = await run.all();
     const results = Object.fromEntries(
       config.architectures.map((id) => [id, summarize(trials.get(id) ?? [])]),
@@ -131,8 +142,8 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
     const result: BenchmarkResult = {
       format: 1,
       run_id: runId,
-      timestamp: started.toISOString(),
-      splitbench_version: VERSION,
+      timestamp: previous?.result.timestamp ?? started.toISOString(),
+      splitbench_version: previous?.result.splitbench_version ?? VERSION,
       task: testCase.name,
       description: testCase.description,
       model: run.model ?? config.model,
@@ -143,9 +154,16 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
       max_turns: maxTurns,
       max_budget_usd: maxBudgetUsd,
       judged,
-      judge_cost_usd: run.judgeCostUsd,
+      judge_cost_usd: (previous?.result.judge_cost_usd ?? 0) + run.judgeCostUsd,
       pipeline_retry: config.pipelineRetry && config.architectures.includes("pipeline"),
       rubric_points: Object.fromEntries(testCase.rubric.criteria.map((c) => [c.name, c.points])),
+      timeout_seconds: timeoutSeconds,
+      test_case: { path: reference(testCase), sha256 },
+      project_tree: run.projectTree,
+      resumed: previous && [
+        ...(previous.result.resumed ?? []),
+        { timestamp: started.toISOString(), splitbench_version: VERSION },
+      ],
       stopped: everything.signal.aborted ? stopFrom(everything.signal.reason).message : undefined,
       results,
       winner: pickWinners(results),
@@ -182,18 +200,31 @@ class BenchmarkRun {
   judgeCostUsd = 0;
   /** The full model id, once an agent has reported it. */
   model: string | undefined;
+  projectTree: string | undefined;
 
   constructor(private readonly options: RunOptions) {}
 
   async all(): Promise<Map<ArchitectureId, TrialResult[]>> {
-    const { testCase, config, root, everything, send, now } = this.options;
-    const { architectures } = config;
-    const results = new Map<ArchitectureId, TrialResult[]>(architectures.map((id) => [id, []]));
-    const base = await root.prepare(testCase.targetDir, testCase.setup, everything.signal);
+    const { testCase, config, root, everything, send, now, previous } = this.options;
+    const results = new Map<ArchitectureId, TrialResult[]>(
+      config.architectures.map((id) => [id, [...(previous?.trials.get(id) ?? [])]]),
+    );
+    const { targetDir, setup } = testCase;
+    const base = await root.prepare(targetDir, setup, everything.signal);
+    const expected = previous?.result.project_tree;
+    if (expected && expected !== base.tree) {
+      throw new UserError(
+        `The project in ${targetDir} has changed since this run, so its results could not be compared. Start a new run.`,
+      );
+    }
+    this.projectTree = base.tree;
 
     for (let trial = 1; trial <= config.repeat; trial++) {
       if (trial > 1 && everything.signal.aborted) break;
-      send({ at: now(), type: "trial", trial });
+      const isMissing = (id: ArchitectureId) => !results.get(id)?.some((t) => t.trial === trial);
+      const architectures = config.architectures.filter(isMissing);
+      if (architectures.length === 0) continue;
+      send({ at: now(), type: "trial", trial, ...(previous && { architectures }) });
       const record = async (grade: () => Promise<TrialResult>, id: ArchitectureId) => {
         results.get(id)?.push(await grade());
       };
@@ -209,6 +240,7 @@ class BenchmarkRun {
         }
       }
     }
+    for (const trials of results.values()) trials.sort((a, b) => a.trial - b.trial);
     return results;
   }
 
