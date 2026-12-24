@@ -4,9 +4,11 @@ import { summarize } from "../../src/metrics/aggregator.ts";
 import { applyEvent, newMetrics } from "../../src/metrics/collector.ts";
 import { App } from "../../src/tui/App.tsx";
 import { ArchitecturePane } from "../../src/tui/components/ArchitecturePane.tsx";
+import { parseDiff, wrapDiff } from "../../src/tui/diff.ts";
 import { RunStore } from "../../src/tui/store.ts";
 import { type ArchitectureEvent, type LoggedEvent, NO_USAGE } from "../../src/types.ts";
 import { mockResult, mockTrial } from "../fixtures/mock-result.ts";
+import { tempDir } from "../helpers.ts";
 
 const info: Extract<LoggedEvent, { type: "run" }>["info"] = {
   runId: "run-1",
@@ -100,6 +102,67 @@ test("the details show what each agent cost, also for runs that did not save it"
   ];
   expect(await show(saved)).toContain("analyzer $0.10 (25%)  planner $0.30 (75%)");
   expect(await show()).toContain("analyzer $0.20 (50%)  planner $0.20 (50%)");
+});
+
+test("shows what an architecture changed, one page at a time", async () => {
+  const added = Array.from({ length: 60 }, (_, i) => `+line ${i + 1}`);
+  const directory = await tempDir({
+    "single-1.diff": [
+      "diff --git a/a.js b/a.js",
+      "--- a/a.js",
+      "+++ b/a.js",
+      "@@ -1,1 +1,60 @@",
+      "--- a comment that was removed",
+      ...added,
+      "",
+    ].join("\n"),
+    "fan_out-1.diff": "",
+  });
+  const results = {
+    single: summarize([mockTrial()]),
+    pipeline: summarize([mockTrial({ diff_file: "gone.diff" })]),
+    fan_out: summarize([mockTrial({ diff_file: "fan_out-1.diff", score: 1 })]),
+  };
+  const store = new RunStore();
+  const { lastFrame, stdin } = render(
+    <App store={store} onQuit={vi.fn()} onRerun={vi.fn()} onExport={() => ""} />,
+  );
+  const press = async (key: string) => {
+    stdin.write(key);
+    await settle();
+    return lastFrame() ?? "";
+  };
+  store.dispatch({ at: 0, type: "run", info });
+  store.finish({ result: mockResult({ results }), directory });
+  await settle();
+  // Only the details have it.
+  expect(await press("v")).toContain("splitbench results");
+  await press("d");
+  const first = await press("v");
+  expect(first).toContain("Single Agent changes");
+  expect(first).toContain("1 file +60 -1");
+  expect(first).toContain("+line 1");
+  expect(first).toMatch(/1-\d+ of 65/);
+  expect(await press("\u001B[B")).toMatch(/ 2-\d+ of 65/);
+  // The last page is as far as it goes.
+  for (let i = 0; i < 6; i++) await press("\u001B[6~");
+  expect(lastFrame()).toContain("+line 60");
+  expect(lastFrame()).toMatch(/-65 of 65/);
+  expect(await press("\u001B[5~")).not.toContain("+line 60");
+  expect(await press("\u001B[C")).toContain("The saved diff is missing.");
+  expect(await press("\u001B[C")).toContain("It changed nothing.");
+  expect(await press("v")).toContain("2/3 validation");
+  expect(await press("d")).toContain("splitbench results");
+});
+
+test("a diff cannot control the terminal, and long lines wrap", () => {
+  const { lines } = parseDiff("@@ -1 +1 @@\n+\tred\u001B[31m\u001B]0;title\u0007 \u0008x\r\n");
+  expect(lines[1]).toEqual({ kind: "added", text: "+    red x" });
+  expect(wrapDiff([{ kind: "added", text: "+abcdef" }], 3)).toEqual([
+    { kind: "added", text: "+ab" },
+    { kind: "added", text: "cde" },
+    { kind: "added", text: "f" },
+  ]);
 });
 
 test("goes from the race to the results and into the details", async () => {

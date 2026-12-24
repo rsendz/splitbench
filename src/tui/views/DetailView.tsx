@@ -96,6 +96,7 @@ export function DetailView({ finished, id, metrics, offset }: Props) {
         keys={[
           ["←→", "switch"],
           ["↑↓", "scroll"],
+          ["v", "changes"],
           ["d", "back"],
           ["q", "quit"],
         ]}

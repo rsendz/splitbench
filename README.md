@@ -155,8 +155,10 @@ override the file, and options override both.
 
 | Key | Action |
 | --- | --- |
-| `↑` `↓` | select an architecture, or scroll its log |
+| `↑` `↓` | select an architecture, or scroll its log or changes |
 | `d` | open or close its details: criteria, tools and everything it did |
+| `v` | in the details, switch between the log and what it changed |
+| `PgUp` `PgDn` | scroll a page at a time |
 | `←` `→` | switch between architectures in the details |
 | `e` | export the results as Markdown |
 | `r` | run the same thing again |
