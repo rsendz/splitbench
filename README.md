@@ -239,9 +239,10 @@ Grading starts once every agent has stopped, so it cannot slow down one that is
 still working. If the judge fails, its criteria are left out and the result is
 marked "Not judged".
 
-Keep the computer awake during a run. On macOS splitbench does that for you,
-except when you close the lid. If it sleeps anyway, the agents lose time and
-connections, so the result is marked "Computer slept" and is best thrown away.
+Keep the computer awake during a run. splitbench does that for you on macOS, and
+on Linux with systemd, except when you close the lid. Linux may not allow it over
+SSH. If it sleeps anyway, the agents lose time and connections, so the result is
+marked "Computer slept" and is best thrown away.
 
 **Prefer hidden tests.** The files in `hidden_tests` are copied over the
 finished project before grading, so agents can neither see them nor get past

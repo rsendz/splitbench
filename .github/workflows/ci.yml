@@ -27,4 +27,16 @@ jobs:
         run: sudo sh scripts/setup-ubuntu.sh
 
       - run: npm ci
+      # A desktop user may do this, but CI has no desktop session.
+      - name: allow it to prevent sleep
+        if: runner.os == 'Linux'
+        run: |
+          sudo tee /etc/polkit-1/rules.d/50-splitbench.rules <<'RULE'
+          polkit.addRule(function (action, subject) {
+            if (action.id == "org.freedesktop.login1.inhibit-block-sleep" && subject.user == "runner") {
+              return polkit.Result.YES;
+            }
+          });
+          RULE
+
       - run: npm run check
