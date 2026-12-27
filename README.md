@@ -4,12 +4,21 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Should this be one agent, or several? splitbench gives the same coding task to
-four agent architectures at once, grades what each one produced, and shows you
-the score, cost and latency side by side.
+four agent architectures, grades what each one produced with tests they never
+see, and compares score, cost and latency.
+
+```
+       ┌─▶ single        one agent ───────────────────────────────────────┐
+       ├─▶ pipeline      analyzer ─▶ planner ─▶ implementer ─▶ verifier ──┤
+task ──┼─▶ fan-out       splitter ─▶ 2 or 3 workers ─▶ merger ────────────┼─▶ tests ─▶ score
+       └─▶ hierarchical  coordinator ◀─▶ specialists ─────────────────────┘
+```
+
+Each architecture works in its own sandboxed copy of the project.
 
 It is built on the [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview)
-and runs on your machine. There is no server and no telemetry. The only thing
-it talks to is Claude, with your own credentials.
+and runs on your machine, with your own Claude credentials. There is no server
+and no telemetry.
 
 ## Try it
 
@@ -18,12 +27,11 @@ You need Node 22.18 or newer, and either a paid Claude plan or an API key.
 ```sh
 git clone https://github.com/rsendz/splitbench && cd splitbench
 npm install
-npx splitbench run add-input-validation
+npx splitbench run add-input-validation --model haiku --effort low
 ```
 
-That is the whole setup. Sign in to Claude Code first if you haven't, as
-described under [Credentials](#credentials). To use `splitbench` from any
-directory, without `npx`, run `npm link` once.
+That is the cheapest way to try it. Leave out the options to run it on Sonnet.
+`npm link` makes `splitbench` available everywhere, without `npx`.
 
 macOS needs nothing else. On Ubuntu and Debian, run
 `sudo sh scripts/setup-ubuntu.sh` once. It installs the sandbox tools and, on
@@ -31,31 +39,22 @@ Ubuntu, replaces the AppArmor profile that keeps them from working. On other
 Linux distributions, install `bubblewrap`, `socat` and `ripgrep`. On Windows,
 use WSL2.
 
-For a cheap first look, add `--model haiku --effort low`.
+### Credentials
 
-## Credentials
-
-splitbench has no login of its own and never sees your credentials. It starts
-the Claude Code binary that ships with the SDK, which uses whatever is already
-set up:
+splitbench never sees your credentials. It starts the Claude Code binary that
+ships with the SDK, which uses whatever is already set up:
 
 - **A Claude plan.** Install [Claude Code](https://code.claude.com), run
-  `claude`, and sign in with `/login`. Runs count toward your plan's usage
-  limits, and the cost shown is what the same tokens would cost on the API.
-- **An API key.** Set `ANTHROPIC_API_KEY`.
+  `claude`, and sign in with `/login`. Runs count toward your plan's limits.
+- **An API key.** Set `ANTHROPIC_API_KEY`. It wins if you have both, unless you
+  pass `--auth plan`.
 
-If you have both, the API key wins, because that is how Claude Code resolves
-them. Pass `--auth plan` to ignore the key for one run. The status bar always
-says which one is in use.
+When a plan's limit is reached, splitbench stops, grades what is finished and
+tells you when the limit resets. `splitbench resume` does the rest later. It
+also stops before a plan starts billing for extra usage, unless you pass
+`--allow-overage`.
 
-A full run is four agents working at once, which can take a real bite out of a
-plan's five hour window. When the limit is reached, splitbench stops, saves
-and grades what it has, and tells you when the limit resets. After that,
-`splitbench resume` finishes the run. It also stops before a plan starts billing
-for extra usage, unless you pass `--allow-overage`.
-
-Anthropic recommends API keys for anything built on the SDK, and does not let
-other products offer Claude login. Read their
+Anthropic recommends API keys for anything built on the SDK. Read their
 [policy](https://code.claude.com/docs/en/legal-and-compliance) before using a
 plan for more than your own runs.
 
@@ -71,26 +70,19 @@ plan for more than your own runs.
 The last column is the reasoning behind each design, not a finding. Finding out
 is what the tool is for.
 
-By default the pipeline ends with the verifier's report, whatever it says. With
-`--pipeline-retry`, a verifier that finds the task incomplete sends its report
-to a fresh implementer, once and within the same limits. Runs with and without
-it are not pooled or compared without saying so.
-
-Everything except the architecture is held constant. Every agent, subagents
-included, uses the same model, the same effort and the same base instructions.
-Budget and turn limits apply to an architecture as a whole, however many agents
-it uses. Your own `CLAUDE.md`, settings, skills and MCP servers are not loaded.
+Everything else is held constant. Every agent, subagents included, uses the same
+model, effort and base instructions. Budget and turn limits apply to an
+architecture as a whole, however many agents it uses. Your own `CLAUDE.md`,
+settings, skills and MCP servers are not loaded.
 
 ## Reading a result
 
-**Don't read a ranking into one trial of one small task.** Agents do something
-different every time. Use `--repeat 5` to run each architecture several times and
-see the mean with its spread, and `--sequential` when latency matters, so they
-are not competing with each other for your rate limit.
+**Don't read a ranking into a few runs of a few tasks.** Agents do something
+different every time. Use `--repeat 5` to see the spread, and `--sequential` when
+latency matters, so they don't compete for your rate limit.
 
-The star goes to the highest score. Scores within 0.5 of it count as a tie,
-since that is less than one opinion of the judge is worth, and then the lower
-cost wins, followed by the lower latency. An architecture that hit a limit or
+The star goes to the highest score. Scores within 0.5 of it are a tie, which the
+lower cost decides, then the lower latency. An architecture that hit a limit or
 crashed is still graded, but it cannot win.
 
 ## Usage
@@ -125,15 +117,12 @@ The options of `run`:
 | `-o, --output <file>` | | also write the result JSON here |
 | `--keep` | | keep the agents' working copies |
 
-`splitbench resume` uses the settings the run was started with. It keeps every
-trial that finished, including those that hit their own turn, budget or time
-limit, and runs the ones that were cut off or never started. If the project, the
-test case or its hidden tests have changed since, it refuses, because the results
-would not be comparable. The report says that the run was resumed, since latency
-depends on what else is running at the time.
+`resume` keeps the settings the run was started with and every trial that
+finished, even one that hit its own limits. It refuses if the project or the
+test case has changed since, because the results would not be comparable.
 
-Settings you use every time can go in `splitbench.config.json`, in the
-directory you run it from:
+Settings you use every time can go in `splitbench.config.json`, in the directory
+you run it from:
 
 ```json
 {
@@ -164,7 +153,7 @@ override the file, and options override both.
 | `r` | run the same thing again |
 | `q` | quit. During a run this stops the agents and saves what there is |
 
-## Built-in test cases
+## Test cases
 
 | Name | Task |
 | --- | --- |
@@ -178,11 +167,10 @@ override the file, and options override both.
 | `add-test-coverage` | Write tests for a module, graded by how many deliberately broken versions they catch |
 | `extract-component` | Move part of a React component into its own file without changing the output |
 
-Each one is graded mostly by tests the agents never see. The test suite checks
-that every rubric fails the untouched project and gives a reference solution
-full marks.
+Each one is graded mostly by hidden tests. The test suite checks that every
+rubric fails the untouched project and gives a reference solution full marks.
 
-## Your own test cases
+### Your own
 
 `splitbench init` writes a first version. This is a complete one:
 
@@ -226,7 +214,7 @@ full marks.
 ```
 
 Paths are relative to the JSON file. `setup` runs once, before the project is
-copied for each architecture, and is not part of anyone's time.
+copied for each architecture.
 
 | Check | Passes when |
 | --- | --- |
@@ -235,22 +223,11 @@ copied for each architecture, and is not part of anyone's time.
 | `diff` | something changed in each of `must_change` and nothing in `must_not_change`. |
 | `judge` | A model gives 0 to `points`, without being told whose work it is reading. Left out of the score unless you pass `--judge`. |
 
-Grading starts once every agent has stopped, so it cannot slow down one that is
-still working. If the judge fails, its criteria are left out and the result is
-marked "Not judged".
-
-Keep the computer awake during a run. splitbench does that for you on macOS, and
-on Linux with systemd, except when you close the lid. Linux may not allow it over
-SSH. If it sleeps anyway, the agents lose time and connections, so the result is
-marked "Computer slept" and is best thrown away.
-
 **Prefer hidden tests.** The files in `hidden_tests` are copied over the
 finished project before grading, so agents can neither see them nor get past
-them by editing the existing tests. A `grep` only shows that the right words are
-there.
-
-Say in the prompt whatever your tests depend on, such as names, status codes and
-response formats. Otherwise you are grading guesses.
+them by editing the existing tests. Say in the prompt whatever they depend on,
+such as names, status codes and response formats. Otherwise you are grading
+guesses.
 
 ## Results
 
@@ -262,17 +239,15 @@ Every run gets a directory in `splitbench-results/`:
 | `<architecture>-<trial>.diff` | what the agents changed |
 | `events.jsonl` | everything that happened, for `splitbench replay` |
 
-The cost of each agent is in the report, the details and `result.json`.
-In the hierarchical architecture these figures are marked `~`. The SDK reports
-one total for the coordinator and its team, so splitbench divides it by how much
-each of them read and wrote.
+The report shows what each agent cost. Hierarchical figures are marked `~`,
+because the SDK reports one total for the coordinator and its team, which
+splitbench divides by how much each of them read and wrote.
 
-`scripts/analyze.py` looks across runs, with nothing to install beyond Python
-3.9. It pools trials that used the same task, model and settings:
+`scripts/analyze.py` pools trials that used the same task, model and settings.
+It needs nothing beyond Python 3.9:
 
 ```sh
 python3 scripts/analyze.py compare splitbench-results
-python3 scripts/analyze.py summary splitbench-results --format table
 python3 scripts/analyze.py export splitbench-results --output results.csv
 ```
 
@@ -295,16 +270,17 @@ network.
 
 ## Limits
 
-- Cost is the SDK's estimate at list prices, not a bill. Figures marked `~` are
-  rougher still. During a run, they settle once the agent finishes.
+- Cost is the SDK's estimate at list prices, not a bill. On a plan, it is what the
+  same tokens would cost on the API.
 - A turn limit counts every agent's turns, so architectures with more agents
   reach it sooner.
-- The judge is a model from the same family as the agents. Treat its points as
-  an opinion.
-- It compares architectures, not models. To compare models, do two runs and use
-  `splitbench compare`.
-- Most of the built-in tasks are small. They show overhead well, but they are no
-  substitute for a task from your own codebase.
+- The judge is a model from the same family as the agents. Treat its points as an
+  opinion.
+- A computer that sleeps during a run spoils it. splitbench keeps macOS and Linux
+  with systemd awake, but not with the lid closed, and Linux may not allow it over
+  SSH. If it sleeps anyway, the result is marked "Computer slept".
+- Most of the built-in tasks are small. They are no substitute for a task from
+  your own codebase.
 
 ## Development
 
@@ -314,8 +290,8 @@ npm run check                        # types, lint, build and tests, same as CI
 ```
 
 The tests replace the SDK with a fake, so they need no credentials and cost
-nothing. They do run real sandboxed commands, install the fixtures' packages from
-npm, and download ESLint from GitHub.
+nothing. They do run real sandboxed commands, install the fixtures' packages
+from npm, and download ESLint from GitHub.
 
 | Path | What's in it |
 | --- | --- |
