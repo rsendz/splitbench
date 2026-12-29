@@ -1,6 +1,6 @@
 {
   "name": "splitbench",
-  "version": "1.6",
+  "version": "1.7",
   "description": "Run one coding task through four agent architectures and compare score, cost and latency in your terminal.",
   "type": "module",
   "license": "MIT",
