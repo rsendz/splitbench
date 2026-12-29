@@ -7,6 +7,8 @@ import type { ArchitectureId } from "../types.ts";
 import { benchmarkCommand, type RunOptions } from "./run.ts";
 
 export interface ResumeOptions extends Omit<RunOptions, "config"> {
+  /** Also repeats trials that crashed, were not judged, or during which the computer slept. */
+  retryFailed?: boolean;
   /** Only what does not affect the results. The rest comes from the run itself. */
   settings: Pick<Settings, "auth" | "allowOverage" | "outputDir" | "keepWorkspaces" | "verbose">;
 }
@@ -14,10 +16,10 @@ export interface ResumeOptions extends Omit<RunOptions, "config"> {
 /** Runs what is missing from an interrupted run. Returns the exit code. */
 export async function resumeCommand(
   run: string,
-  { settings, ...options }: ResumeOptions,
+  { settings, retryFailed, ...options }: ResumeOptions,
 ): Promise<number> {
   const config = loadConfig(settings);
-  const previous = loadPrevious(resolveRun(run, config.outputDir));
+  const previous = loadPrevious(resolveRun(run, config.outputDir), retryFailed);
   const { result, directory } = previous;
   // Runs from before 1.4 saved only the name, which is enough for the built-in ones.
   const testCase = loadTestCase(result.test_case?.path ?? result.task);

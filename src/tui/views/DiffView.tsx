@@ -1,9 +1,9 @@
 import { Box, Text, type TextProps, useWindowSize } from "ink";
+import type { Diff, DiffLine } from "../../output/diff.ts";
 import { displayPath } from "../../output/format.ts";
 import { ARCHITECTURE_LABELS, type ArchitectureId } from "../../types.ts";
 import { Panel } from "../components/Panel.tsx";
 import { StatusBar } from "../components/StatusBar.tsx";
-import type { Diff, DiffLine } from "../diff.ts";
 import { COLORS } from "../theme.ts";
 
 /** The panel's edges, the summary with a blank line, and the status bar. */

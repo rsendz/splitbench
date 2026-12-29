@@ -4,6 +4,7 @@ import { execa } from "execa";
 import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { initCommand } from "../../src/commands/init.ts";
 import { replayCommand } from "../../src/commands/replay.ts";
+import { reportCommand } from "../../src/commands/report.ts";
 import { resumeCommand } from "../../src/commands/resume.ts";
 import { runCommand } from "../../src/commands/run.ts";
 import { loadConfig } from "../../src/config.ts";
@@ -232,6 +233,84 @@ test("the live view of a resumed run starts with what was already there", async 
   const state = seen.reduce(reduceRun, EMPTY_RUN);
   expect(state.metrics.map((m) => m.status)).toEqual(["success", "success"]);
   expect(seen).toEqual(readEventLog(path.join(outputDir, id, "events.jsonl")));
+});
+
+test("resume --failed repeats a crash, which is otherwise kept", async () => {
+  const { file, config, outputDir } = await setUp({ throws: "connection lost" });
+  await runCommand(file, { config, tui: false });
+  expect(printed).toContain("Cost limit: $2.00 per trial, $2.00 for all 1.");
+  expect(printed).toMatch(/Repeat what failed with: splitbench resume .* --failed/);
+  const [id = ""] = await fs.readdir(outputDir);
+  const resume = (retryFailed: boolean) =>
+    resumeCommand(id, { settings: { outputDir }, tui: false, retryFailed });
+  await expect(resume(false)).rejects.toThrow(/Pass --failed/);
+
+  fake.query = fakeQuery(() => ({}), [], PLAN);
+  expect(await resume(true)).toBe(0);
+  const { results } = readResult(path.join(outputDir, id, "result.json"));
+  expect(results.single?.trials.map((t) => t.status)).toEqual(["success"]);
+  await expect(resume(true)).rejects.toThrow(/Nothing to resume/);
+});
+
+test("only a second, separate Ctrl+C gives up on the grading", async () => {
+  const { dir, file, config } = await setUp();
+  const definition = JSON.parse(await fs.readFile(file, "utf8"));
+  definition.test_command = `node -e "setTimeout(() => {}, 60000)"`;
+  definition.rubric.criteria = [{ name: "a", description: "", points: 1, check: "test" }];
+  await fs.writeFile(file, JSON.stringify(definition));
+
+  const output = path.join(dir, "result.json");
+  const clock = vi.spyOn(Date, "now");
+  onTestFinished(() => clock.mockRestore());
+  let grading: () => void = () => {};
+  const started = new Promise<void>((resolve) => {
+    grading = resolve;
+  });
+  fake.openUi = () => ({
+    store: {
+      dispatch: (e: LoggedEvent) => e.type === "arch" && e.event.type === "grading" && grading(),
+    },
+    finish: async () => "quit",
+    close: () => {},
+  });
+  let done = false;
+  const run = runCommand(file, { config, tui: true, output }).finally(() => {
+    done = true;
+  });
+  await started;
+  const at = Date.now();
+  clock.mockReturnValue(at);
+  process.emit("SIGINT");
+  process.emit("SIGINT");
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(done).toBe(false);
+  clock.mockReturnValue(at + 1500);
+  process.emit("SIGINT");
+  expect(await run).toBe(130);
+  expect(readResult(output).results.single?.trials[0]?.rubric_scores).toEqual({});
+}, 20_000);
+
+test("report writes a page that stands on its own", async () => {
+  const { file, config, outputDir } = await setUp();
+  await runCommand(file, { config, tui: false });
+  const [id = ""] = await fs.readdir(outputDir);
+  await fs.writeFile(
+    path.join(outputDir, id, "single-1.diff"),
+    "diff --git a/a b/a\n@@ -1 +1 @@\n-old\n+<script>alert(1)</script>\n",
+  );
+  reportCommand(id, { outputDir });
+  const page = await fs.readFile(path.join(outputDir, id, "report.html"), "utf8");
+  expect(printed).toContain("report.html");
+  expect(page).toMatch(/^<!doctype html>/);
+  expect(page).toContain("demo: Demo");
+  expect(page).toContain(".best > *");
+  expect(page).toContain("1 file: +1 -1");
+  expect(page).toContain("&lt;script&gt;alert(1)");
+  expect(page).not.toMatch(/<script|<link|src=|url\(/);
+
+  const elsewhere = path.join(outputDir, "shared", "run.html");
+  reportCommand(id, { outputDir, output: elsewhere });
+  expect(await fs.readFile(elsewhere, "utf8")).toBe(page);
 });
 
 test("replay shows a past run in both views", async () => {

@@ -48,6 +48,14 @@ const RUNNERS: Record<ArchitectureId, ArchitectureRunner> = {
 };
 
 const JUDGE_BUDGET_USD = 1;
+
+/** The most the given number of trials should cost. A last turn can go a little over. */
+export function costLimit(testCase: TestCase, config: Config, trials: number): number {
+  const each = config.maxBudgetUsd ?? testCase.max_budget_usd;
+  const judged = config.judge && testCase.rubric.criteria.some((c) => c.check === "judge");
+  return (each + (judged ? JUDGE_BUDGET_USD : 0)) * trials;
+}
+
 const JUDGE_TURNS = 30;
 
 export interface BenchmarkOptions {
@@ -56,6 +64,8 @@ export interface BenchmarkOptions {
   credential: Credential;
   onEvent: (entry: LoggedEvent) => void;
   signal: AbortSignal;
+  /** After `signal`, finished work is still graded. This skips that too. */
+  force?: AbortSignal;
   /** Adds what is missing to this run instead of starting a new one. */
   previous?: Previous;
 }
@@ -247,6 +257,7 @@ class BenchmarkRun {
   /** Runs one architecture and returns the function that grades it. */
   private async trial(id: ArchitectureId, trial: number, base: Workspace): Promise<Grader> {
     const { root, directory, signal, send, sleep, now, testCase } = this.options;
+    const { force = new AbortController().signal } = this.options;
     const name = `${id}-${trial}`;
     let metrics: ArchitectureMetrics = newMetrics(id);
     const emit = (event: ArchitectureEvent) => {
@@ -271,9 +282,9 @@ class BenchmarkRun {
       let score = 0;
       let judgeError: string | undefined;
       let criteria: { name: string; points: number; detail: string }[] = [];
-      // Checks cost nothing, so a plan limit does not stop them. The judge fails then, which only
-      // leaves its criteria out.
-      if (!signal.aborted) {
+      // Checks cost nothing, so neither a plan limit nor cancelling stops them. The judge fails
+      // then, which only leaves its criteria out. Cancelled work is not worth the wait.
+      if (!force.aborted && !(signal.aborted && status === "cancelled")) {
         emit({ type: "grading" });
         try {
           const graded = await grade({
@@ -281,13 +292,13 @@ class BenchmarkRun {
             workspace,
             root,
             name,
-            signal,
+            signal: force,
             judge: this.judgeFor(name, diff),
           });
           ({ score, criteria, judgeError } = graded);
           emit({ type: "graded", score });
         } catch (reason) {
-          if (!signal.aborted) throw reason;
+          if (!force.aborted) throw reason;
         }
       }
 

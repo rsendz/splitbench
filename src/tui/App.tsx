@@ -1,10 +1,10 @@
 import path from "node:path";
 import { useWindowSize } from "ink";
 import { useMemo, useState } from "react";
+import { readDiff, wrapDiff } from "../output/diff.ts";
 import { displayPath } from "../output/format.ts";
 import { rows } from "../output/report.ts";
 import type { Credential } from "../types.ts";
-import { readDiff, wrapDiff } from "./diff.ts";
 import { useKeyboard } from "./hooks/useKeyboard.ts";
 import { useMetrics } from "./hooks/useMetrics.ts";
 import type { Finished, RunStore } from "./store.ts";
@@ -21,6 +21,7 @@ const CREDENTIALS: Record<Credential, string> = {
 
 interface Props {
   store: RunStore;
+  costLimitUsd?: number;
   /** Stops a run in progress, or closes the results. */
   onQuit: () => void;
   onRerun?: () => void;
@@ -28,7 +29,7 @@ interface Props {
   onExport: (finished: Finished) => string;
 }
 
-export function App({ store, onQuit, onRerun, onExport }: Props) {
+export function App({ store, costLimitUsd, onQuit, onRerun, onExport }: Props) {
   const { run, now, finished } = useMetrics(store);
   const [index, setIndex] = useState(0);
   const { columns, rows: screenRows } = useWindowSize();
@@ -92,7 +93,15 @@ export function App({ store, onQuit, onRerun, onExport }: Props) {
 
   if (!finished) {
     const credential = run.info ? CREDENTIALS[run.info.credential] : "";
-    return <RaceView run={run} now={now} credential={credential} stopping={stopping} />;
+    return (
+      <RaceView
+        run={run}
+        now={now}
+        credential={credential}
+        costLimitUsd={costLimitUsd}
+        stopping={stopping}
+      />
+    );
   }
   if (showDiff && id) {
     // The window may have grown since the last key press.

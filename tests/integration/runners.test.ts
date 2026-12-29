@@ -44,12 +44,13 @@ const write = (call: FakeCall, file: string, text: string) =>
 interface Setup extends Settings {
   script: Script;
   signal?: AbortSignal;
+  force?: AbortSignal;
   onEvent?: (entry: LoggedEvent) => void;
   criteria?: object[];
 }
 
 async function bench(id: ArchitectureId | ArchitectureId[], setup: Setup) {
-  const { script, signal, onEvent, criteria, ...settings } = setup;
+  const { script, signal, force, onEvent, criteria, ...settings } = setup;
   sdk.query = fakeQuery(script, calls);
   const dir = await tempDir({ "app/a.txt": "a\n", "app/b.txt": "b\n" });
   const testCase = parseTestCase(
@@ -78,6 +79,7 @@ async function bench(id: ArchitectureId | ArchitectureId[], setup: Setup) {
     credential: "plan",
     onEvent: onEvent ?? (() => {}),
     signal: signal ?? new AbortController().signal,
+    force,
   });
 }
 
@@ -438,6 +440,38 @@ test("cancelling saves what there is and cleans up", async () => {
   expect(result.stopped).toBe("Cancelled");
   expect(result.results.single?.trials[0]?.status).toBe("cancelled");
   expect(await leftovers()).toEqual([]);
+});
+
+test.each([
+  ["is graded", false],
+  ["is dropped if the user insists", true],
+])("work that finished before cancelling %s", async (_, insist) => {
+  const controller = new AbortController();
+  const force = new AbortController();
+  const { result } = await bench(["single", "hierarchical"], {
+    signal: controller.signal,
+    force: force.signal,
+    onEvent: (e) => {
+      if (e.type !== "arch" || e.arch !== "single" || e.event.type !== "end") return;
+      controller.abort();
+      if (insist) force.abort();
+    },
+    script: async (call) => {
+      if (roleOf(call) !== "single") return { hang: true };
+      await write(call, "done.txt", "x");
+      return {};
+    },
+  });
+  expect(result.stopped).toBe("Cancelled");
+  expect(result.results.single?.trials[0]).toMatchObject({
+    status: "success",
+    score: insist ? 0 : 10,
+    rubric_scores: insist ? {} : { done: 1 },
+  });
+  expect(result.results.hierarchical?.trials[0]).toMatchObject({
+    status: "cancelled",
+    rubric_scores: {},
+  });
 });
 
 test("repeats rotate who goes first when run in sequence", async () => {

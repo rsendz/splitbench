@@ -127,7 +127,7 @@ function table(header: string[], body: string[][]): string {
     .join("\n");
 }
 
-function subtitle(result: BenchmarkResult): string {
+export function subtitle(result: BenchmarkResult): string {
   const repeats = result.repeat > 1 ? `, ${result.repeat} trials` : "";
   return `${result.model}, ${result.effort} effort, ${result.parallel ? "in parallel" : "in sequence"}${repeats}${result.pipeline_retry ? ", with pipeline retry" : ""}`;
 }

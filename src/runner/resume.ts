@@ -18,7 +18,8 @@ export interface Previous {
  * Hitting its own turn, budget or time limit is a result. Being stopped by the
  * user or by the plan is not, and neither is work that was never graded.
  */
-function isFinished(trial: TrialResult): boolean {
+function isFinished(trial: TrialResult, retryFailed: boolean): boolean {
+  if (retryFailed && isFailed(trial)) return false;
   return (
     trial.status !== "cancelled" &&
     trial.status !== "rate_limited" &&
@@ -26,28 +27,43 @@ function isFinished(trial: TrialResult): boolean {
   );
 }
 
-function finishedTrials({ results }: BenchmarkResult): Previous["trials"] {
+/** Finished, but not in a way that says much about the architecture. */
+function isFailed(trial: TrialResult): boolean {
+  return trial.status === "error" || Boolean(trial.judge_error || trial.slept_seconds);
+}
+
+export function failedTrials({ results }: BenchmarkResult): number {
+  return Object.values(results).flatMap((r) => r.trials.filter(isFailed)).length;
+}
+
+function finishedTrials({ results }: BenchmarkResult, retryFailed: boolean): Previous["trials"] {
   const entries = Object.entries(results) as [ArchitectureId, { trials: TrialResult[] }][];
-  return new Map(entries.map(([id, { trials }]) => [id, trials.filter(isFinished)]));
+  return new Map(
+    entries.map(([id, { trials }]) => [id, trials.filter((t) => isFinished(t, retryFailed))]),
+  );
 }
 
 /** How many trials `splitbench resume` would run. */
-export function missingTrials(result: BenchmarkResult): number {
-  if (!result.stopped) return 0;
-  const counts = [...finishedTrials(result).values()].map((trials) => trials.length);
+export function missingTrials(result: BenchmarkResult, retryFailed = false): number {
+  if (!result.stopped && !retryFailed) return 0;
+  const counts = [...finishedTrials(result, retryFailed).values()].map((trials) => trials.length);
   return counts.reduce((missing, count) => missing + result.repeat - count, 0);
 }
 
-export function loadPrevious(resultFile: string): Previous {
+export function loadPrevious(resultFile: string, retryFailed = false): Previous {
   const directory = path.dirname(path.resolve(resultFile));
   if (!fs.existsSync(resultFile)) {
     throw new UserError(`${directory} has no saved result to continue from. Start a new run.`);
   }
   const result = readResult(resultFile);
-  if (missingTrials(result) === 0) {
-    throw new UserError(`Nothing to resume: every trial of ${result.run_id} has finished.`);
+  if (missingTrials(result, retryFailed) === 0) {
+    const hint =
+      failedTrials(result) > 0 && !retryFailed
+        ? " Pass --failed to repeat the ones that failed."
+        : "";
+    throw new UserError(`Nothing to resume: every trial of ${result.run_id} has finished.${hint}`);
   }
-  const trials = finishedTrials(result);
+  const trials = finishedTrials(result, retryFailed);
   let trial = 1;
   const events = readEventLog(path.join(directory, EVENTS_FILE)).filter((entry) => {
     if (entry.type === "trial") trial = entry.trial;

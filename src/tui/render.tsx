@@ -14,13 +14,21 @@ export interface Ui {
   close: () => void;
 }
 
-/** `onStop` is called when the user quits while the run is still going. */
-export function openUi({ onStop, canRerun }: { onStop: () => void; canRerun: boolean }): Ui {
+interface UiOptions {
+  /** Called when the user quits while the run is still going, and again if they insist. */
+  onStop: () => void;
+  canRerun: boolean;
+  /** Missing in a replay, which costs nothing. */
+  costLimitUsd?: number;
+}
+
+export function openUi({ onStop, canRerun, costLimitUsd }: UiOptions): Ui {
   const store = new RunStore();
   let choose: ((choice: Choice) => void) | undefined;
   const app = render(
     <App
       store={store}
+      costLimitUsd={costLimitUsd}
       onQuit={() => (choose ? choose("quit") : onStop())}
       onRerun={canRerun ? () => choose?.("rerun") : undefined}
       onExport={exportReport}

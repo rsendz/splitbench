@@ -2,6 +2,7 @@
 import { Command, InvalidArgumentError, Option } from "commander";
 import { initCommand } from "./commands/init.ts";
 import { replayCommand } from "./commands/replay.ts";
+import { reportCommand } from "./commands/report.ts";
 import { resumeCommand } from "./commands/resume.ts";
 import { runCommand } from "./commands/run.ts";
 import { loadConfig, parseSettings, type Settings, UserError } from "./config.ts";
@@ -83,6 +84,7 @@ program
   .command("resume")
   .description("finish a run that was cancelled or hit a plan limit, with its own settings")
   .argument("<run>", "a run id or directory")
+  .option("--failed", "also repeat trials that crashed, were not judged, or slept")
   .addOption(authOption())
   .option("--allow-overage", OVERAGE)
   .option("--no-tui", "print plain lines instead of the live view")
@@ -92,6 +94,7 @@ program
   .option("--verbose", "print every tool call (with --no-tui)")
   .action(async (run: string, flags) => {
     process.exitCode = await resumeCommand(run, {
+      retryFailed: flags.failed,
       settings: {
         auth: flags.auth,
         allowOverage: flags.allowOverage,
@@ -162,6 +165,19 @@ program
       outputDir: loadConfig({ outputDir: flags.dir }).outputDir,
       speed: flags.speed,
       tui: flags.tui && isInteractive(),
+    });
+  });
+
+program
+  .command("report")
+  .description("write a run as a web page to share, in one file")
+  .argument("<run>", "a run id or directory")
+  .option("-o, --output <file>", "where to write it (default: report.html in the run's directory)")
+  .addOption(outputDir())
+  .action((run: string, flags) => {
+    reportCommand(run, {
+      outputDir: loadConfig({ outputDir: flags.dir }).outputDir,
+      output: flags.output,
     });
   });
 

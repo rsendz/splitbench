@@ -95,6 +95,7 @@ splitbench init                  create a test case by answering a few questions
 splitbench history               list past runs
 splitbench compare <a> <b>       compare two runs
 splitbench replay <run>          play a past run back in the live view, for free
+splitbench report <run>          write a run as a web page to share, in one file
 ```
 
 The options of `run`:
@@ -118,8 +119,10 @@ The options of `run`:
 | `--keep` | | keep the agents' working copies |
 
 `resume` keeps the settings the run was started with and every trial that
-finished, even one that hit its own limits. It refuses if the project or the
-test case has changed since, because the results would not be comparable.
+finished, even one that hit its own limits. With `--failed` it also repeats
+trials that crashed, were not judged, or during which the computer slept. It
+refuses if the project or the test case has changed since, because the results
+would not be comparable.
 
 Settings you use every time can go in `splitbench.config.json`, in the directory
 you run it from:
@@ -151,7 +154,7 @@ override the file, and options override both.
 | `←` `→` | switch between architectures in the details |
 | `e` | export the results as Markdown |
 | `r` | run the same thing again |
-| `q` | quit. During a run this stops the agents and saves what there is |
+| `q` | quit. During a run this stops the agents, then grades and saves what finished. Press it again to skip the grading |
 
 ## Test cases
 
@@ -239,9 +242,12 @@ Every run gets a directory in `splitbench-results/`:
 | `<architecture>-<trial>.diff` | what the agents changed |
 | `events.jsonl` | everything that happened, for `splitbench replay` |
 
-The report shows what each agent cost. Hierarchical figures are marked `~`,
-because the SDK reports one total for the coordinator and its team, which
-splitbench divides by how much each of them read and wrote.
+`splitbench report` turns a run into one web page, with what each architecture got
+right, where the money went, what it changed and its last message.
+
+It shows what each agent cost. Hierarchical figures are marked `~`, because the
+SDK reports one total for the coordinator and its team, which splitbench divides
+by how much each of them read and wrote.
 
 `scripts/analyze.py` pools trials that used the same task, model and settings.
 It needs nothing beyond Python 3.9:
