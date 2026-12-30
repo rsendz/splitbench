@@ -6,6 +6,7 @@ import { loadConfig, type Settings } from "../../src/config.ts";
 import { parseTestCase } from "../../src/eval/rubric.ts";
 import { readEventLog } from "../../src/output/event-log.ts";
 import { readResult } from "../../src/output/json-writer.ts";
+import { PACKAGE_ROOT } from "../../src/paths.ts";
 import { runBenchmark } from "../../src/runner/task-runner.ts";
 import type { ArchitectureId, LoggedEvent } from "../../src/types.ts";
 import { tempDir } from "../helpers.ts";
@@ -123,6 +124,7 @@ test("every query is cut off from the user's setup and boxed in", async () => {
       effort: "high",
       sandbox: { enabled: true, failIfUnavailable: true, allowUnsandboxedCommands: false },
     });
+    expect(options.sandbox?.filesystem?.denyRead).toContain(PACKAGE_ROOT);
   }
   const [lead] = calls.filter((c) => roleOf(c) === "coordinator");
   const team = lead?.options.agents ?? {};

@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
+import { PACKAGE_ROOT } from "../../src/paths.ts";
 import {
   assertSandboxAvailable,
   pathGuard,
@@ -94,6 +95,18 @@ test("commands cannot read answers or other workspaces", async () => {
     expect(output, file).not.toMatch(/^secret$/m);
   }
   expect((await runSandboxed("cat a.txt", boundary)).output).toBe("a");
+});
+
+test("commands can read splitbench's packages but nothing else of it", async () => {
+  const { boundary } = await setUp();
+  const own = { ...boundary, hidden: [PACKAGE_ROOT] };
+  const canRead = async (file: string) =>
+    (await runSandboxed(`cat "${path.join(PACKAGE_ROOT, file)}"`, own)).passed;
+  // Reference solutions can be recovered from .git, even with fixtures/ hidden.
+  for (const file of [".git/HEAD", "README.md", "fixtures/shop/solution/src/money.js"]) {
+    expect(await canRead(file), file).toBe(false);
+  }
+  expect(await canRead("node_modules/zod/package.json")).toBe(true);
 });
 
 test("commands get no credentials and no network", async () => {

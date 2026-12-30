@@ -267,7 +267,8 @@ Agents run commands without asking, so they are boxed in:
   Linux) that can write only to that copy and has no network access. This
   includes the tests run for grading, since they execute code the agents wrote.
 - Reading and editing files outside the copy is refused, symlinks included.
-- Hidden tests, past results and the other architectures' copies cannot be read.
+- Hidden tests, past results, the other architectures' copies and splitbench's own
+  repository cannot be read. Other clones of it on the same computer can.
 
 This keeps ordinary mistakes from doing damage. It is not a guarantee against a
 hostile project, so don't point it at code you don't trust. The `setup` command

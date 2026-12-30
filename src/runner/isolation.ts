@@ -6,7 +6,7 @@ import path from "node:path";
 import type { HookCallback, SandboxSettings } from "@anthropic-ai/claude-agent-sdk";
 import { execa } from "execa";
 import { UserError } from "../config.ts";
-import { isInside, realPath } from "../paths.ts";
+import { isInside, PACKAGE_ROOT, realPath } from "../paths.ts";
 
 /** What an agent, or code it wrote, may touch. */
 export interface Boundary {
@@ -35,7 +35,8 @@ function filesystem({ workspace, runRoot, hidden }: Boundary) {
   return {
     allowWrite: [workspace],
     denyRead: [runRoot, ...hidden, ...CREDENTIAL_DIRS.map((dir) => path.join(os.homedir(), dir))],
-    allowRead: [workspace],
+    // splitbench itself is hidden, but the sandbox needs some of its packages.
+    allowRead: [workspace, realPath(path.join(PACKAGE_ROOT, "node_modules"))],
   };
 }
 

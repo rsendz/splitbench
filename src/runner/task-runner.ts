@@ -422,8 +422,8 @@ class BenchmarkRun {
 
 /** Anything that would tell an agent how it is going to be graded. */
 function hiddenPaths(testCase: TestCase, outputDir: string): string[] {
-  const paths = [testCase.file, path.resolve(outputDir), testCase.hiddenTests];
-  paths.push(path.join(PACKAGE_ROOT, "fixtures"), path.join(PACKAGE_ROOT, "test-cases"));
+  // All of splitbench, because its git history and its README give answers away too.
+  const paths = [testCase.file, path.resolve(outputDir), testCase.hiddenTests, PACKAGE_ROOT];
   return paths.filter((p) => p !== undefined).map(realPath);
 }
 
