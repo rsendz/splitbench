@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { execa } from "execa";
-import { expect, onTestFinished, test } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { changedFiles, commitAll, getDiff, mergeFrom, RunRoot } from "../../src/runner/sandbox.ts";
 import { tempDir } from "../helpers.ts";
 
@@ -68,6 +68,17 @@ test("hooks planted by an agent never run", async () => {
   await getDiff(workspace);
   await commitAll(workspace, "work");
   await expect(fs.access(path.join(root.dir, "pwned"))).rejects.toThrow();
+});
+
+test("git starts no background maintenance that could race with a copy", async () => {
+  const { root, base } = await prepare({ "a.txt": "" });
+  const trace = path.join(root.dir, "trace");
+  vi.stubEnv("GIT_TRACE2_EVENT", trace);
+  onTestFinished(() => void vi.unstubAllEnvs());
+  await commitAll(base, "work");
+  const log = await fs.readFile(trace, "utf8");
+  expect(log).toContain('"commit"');
+  expect(log).not.toContain('"maintenance"');
 });
 
 test("merges parallel work and reports conflicts from every worker", async () => {

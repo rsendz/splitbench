@@ -34,6 +34,9 @@ export async function git(workspace: Workspace, args: string[], reject = true) {
       `--work-tree=${workspace.dir}`,
       "-c",
       "core.autocrlf=false",
+      // It runs in the background, and its lock file can vanish while a workspace is copied.
+      "-c",
+      "maintenance.auto=false",
       ...args,
     ],
     {
