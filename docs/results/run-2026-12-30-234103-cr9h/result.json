@@ -1,0 +1,1089 @@
+{
+  "format": 1,
+  "run_id": "run-2026-12-30-234103-cr9h",
+  "timestamp": "2026-12-30T23:41:03.861Z",
+  "splitbench_version": "1.8",
+  "task": "fix-root-causes",
+  "description": "Trace four bug reports to their causes",
+  "model": "claude-sonnet-4-6",
+  "effort": "low",
+  "credential": "plan",
+  "parallel": true,
+  "repeat": 3,
+  "max_turns": 50,
+  "max_budget_usd": 3,
+  "judged": false,
+  "judge_cost_usd": 0,
+  "pipeline_retry": false,
+  "rubric_points": {
+    "import_reported": 1,
+    "import_elsewhere": 2,
+    "split_reported": 1,
+    "split_elsewhere": 2,
+    "catalog_reported": 1,
+    "catalog_elsewhere": 1,
+    "catalog_guarded": 1,
+    "month_reported": 1,
+    "month_elsewhere": 2,
+    "still_cached": 1,
+    "tests_pass": 1,
+    "tests_added": 1,
+    "code_quality": 2
+  },
+  "timeout_seconds": 900,
+  "test_case": {
+    "path": "fix-root-causes",
+    "sha256": "7f3cebae45ef82b2ade14347f8e9dbce28308a45a17c95aae8abf316f8a1166b"
+  },
+  "project_tree": "c2eb1e9b878d6d41d7a8e63426a10fc03501ae72",
+  "results": {
+    "single": {
+      "successes": 3,
+      "score": 5.97,
+      "cost_usd": 0.270089,
+      "stages": [
+        {
+          "agent": "agent",
+          "cost_usd": 0.270089,
+          "estimated": false
+        }
+      ],
+      "latency_seconds": 97.72,
+      "total_tokens": 267834,
+      "input_tokens": 261006,
+      "output_tokens": 6829,
+      "turns": 15,
+      "tool_calls": {
+        "Bash": 1.3,
+        "Read": 11.3,
+        "Edit": 7,
+        "run_tests": 1.7
+      },
+      "rubric_scores": {
+        "import_reported": 0.33,
+        "import_elsewhere": 0.67,
+        "split_reported": 1,
+        "split_elsewhere": 0,
+        "catalog_reported": 1,
+        "catalog_elsewhere": 0,
+        "catalog_guarded": 0,
+        "month_reported": 1,
+        "month_elsewhere": 2,
+        "still_cached": 1,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 1.15,
+        "cost_usd": 0.067422,
+        "latency_seconds": 32.44,
+        "total_tokens": 76260
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 5.3,
+          "cost_usd": 0.3160404,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "agent",
+              "cost_usd": 0.3160404,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 121.62,
+          "total_tokens": 310507,
+          "input_tokens": 302138,
+          "cache_read_tokens": 284608,
+          "cache_write_tokens": 17511,
+          "output_tokens": 8369,
+          "turns": 17,
+          "subagents": 0,
+          "tool_calls": {
+            "Bash": 2,
+            "Read": 12,
+            "Edit": 7,
+            "run_tests": 2
+          },
+          "rubric_scores": {
+            "import_reported": 0,
+            "import_elsewhere": 0,
+            "split_reported": 1,
+            "split_elsewhere": 0,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "✖ import reported: refunds an old order (2.348ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.823583\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:28:1\n✖ import reported: refunds an old order (2.348ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 2000\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/single-1-grading/work/hidden/shop.test.js:30:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 2000,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "import_elsewhere": "✖ import elsewhere: text stays as it was, numbers are numbers (1.896917ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.363459\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:33:1\n✖ import elsewhere: text stays as it was, numbers are numbers (1.896917ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Ana\\n2134'\n  - 'Ana\\n02134'\n          ^\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/single-1-grading/work/hidden/shop.test.js:35:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Ana\\n2134',\n    expected: 'Ana\\n02134',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "split_reported": "",
+            "split_elsewhere": "✖ split elsewhere: refunds and deliveries add up too (3.1615ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 76.095416\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:47:1\n✖ split elsewhere: refunds and deliveries add up too (3.1615ms)\n  AssertionError [ERR_ASSERTION]: an order without weight pays nothing\n  \n  -2 !== 0\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/single-1-grading/work/hidden/shop.test.js:58:12)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: -2,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (2.243ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.044875\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (2.243ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/single-1-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.376417ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.18125\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.376417ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/single-1-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "single-1.diff"
+        },
+        {
+          "trial": 2,
+          "status": "success",
+          "score": 5.3,
+          "cost_usd": 0.1926888,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "agent",
+              "cost_usd": 0.1926888,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 60.794,
+          "total_tokens": 179791,
+          "input_tokens": 175260,
+          "cache_read_tokens": 162596,
+          "cache_write_tokens": 12651,
+          "output_tokens": 4531,
+          "turns": 11,
+          "subagents": 0,
+          "tool_calls": {
+            "Bash": 1,
+            "Read": 10,
+            "Edit": 5,
+            "run_tests": 1
+          },
+          "rubric_scores": {
+            "import_reported": 0,
+            "import_elsewhere": 0,
+            "split_reported": 1,
+            "split_elsewhere": 0,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "✖ import reported: refunds an old order (2.42125ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 77.137791\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:28:1\n✖ import reported: refunds an old order (2.42125ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 2000\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/single-2-grading/work/hidden/shop.test.js:30:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 2000,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "import_elsewhere": "✖ import elsewhere: text stays as it was, numbers are numbers (1.819833ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 75.11\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:33:1\n✖ import elsewhere: text stays as it was, numbers are numbers (1.819833ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Ana\\n2134'\n  - 'Ana\\n02134'\n          ^\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/single-2-grading/work/hidden/shop.test.js:35:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Ana\\n2134',\n    expected: 'Ana\\n02134',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "split_reported": "",
+            "split_elsewhere": "✖ split elsewhere: refunds and deliveries add up too (2.118417ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 75.82125\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:47:1\n✖ split elsewhere: refunds and deliveries add up too (2.118417ms)\n  AssertionError [ERR_ASSERTION]: an order without weight pays nothing\n  \n  -2 !== 0\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/single-2-grading/work/hidden/shop.test.js:58:12)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: -2,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (2.152292ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.83775\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (2.152292ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/single-2-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.333375ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.418875\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.333375ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/single-2-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "single-2.diff"
+        },
+        {
+          "trial": 3,
+          "status": "success",
+          "score": 7.3,
+          "cost_usd": 0.30153779999999997,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "agent",
+              "cost_usd": 0.30153779999999997,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 110.748,
+          "total_tokens": 313205,
+          "input_tokens": 305619,
+          "cache_read_tokens": 288756,
+          "cache_write_tokens": 16844,
+          "output_tokens": 7586,
+          "turns": 17,
+          "subagents": 0,
+          "tool_calls": {
+            "Bash": 1,
+            "Read": 12,
+            "Edit": 9,
+            "run_tests": 2
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 0,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "✖ split elsewhere: refunds and deliveries add up too (2.085709ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 76.375875\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:47:1\n✖ split elsewhere: refunds and deliveries add up too (2.085709ms)\n  AssertionError [ERR_ASSERTION]: an order without weight pays nothing\n  \n  -2 !== 0\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/single-3-grading/work/hidden/shop.test.js:58:12)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: -2,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (2.412333ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.526\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (2.412333ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/single-3-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.341167ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.770792\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.341167ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/single-3-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "single-3.diff"
+        }
+      ]
+    },
+    "pipeline": {
+      "successes": 3,
+      "score": 6.7,
+      "cost_usd": 0.37245,
+      "stages": [
+        {
+          "agent": "analyzer",
+          "cost_usd": 0.090698,
+          "estimated": false
+        },
+        {
+          "agent": "planner",
+          "cost_usd": 0.053999,
+          "estimated": false
+        },
+        {
+          "agent": "implementer",
+          "cost_usd": 0.176429,
+          "estimated": false
+        },
+        {
+          "agent": "verifier",
+          "cost_usd": 0.051324,
+          "estimated": false
+        }
+      ],
+      "latency_seconds": 137.73,
+      "total_tokens": 255483,
+      "input_tokens": 246352,
+      "output_tokens": 9131,
+      "turns": 21.3,
+      "tool_calls": {
+        "Glob": 3,
+        "Read": 25,
+        "Edit": 6,
+        "run_tests": 2,
+        "get_diff": 1
+      },
+      "rubric_scores": {
+        "import_reported": 0,
+        "import_elsewhere": 0,
+        "split_reported": 1,
+        "split_elsewhere": 2,
+        "catalog_reported": 1,
+        "catalog_elsewhere": 0,
+        "catalog_guarded": 0,
+        "month_reported": 1,
+        "month_elsewhere": 2,
+        "still_cached": 1,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 0,
+        "cost_usd": 0.035,
+        "latency_seconds": 8.05,
+        "total_tokens": 53692
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 6.7,
+          "cost_usd": 0.3455112,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "analyzer",
+              "cost_usd": 0.08907870000000001,
+              "estimated": false
+            },
+            {
+              "agent": "planner",
+              "cost_usd": 0.0529956,
+              "estimated": false
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.1525482,
+              "estimated": false
+            },
+            {
+              "agent": "verifier",
+              "cost_usd": 0.050888699999999995,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 131.093,
+          "total_tokens": 216076,
+          "input_tokens": 207611,
+          "cache_read_tokens": 180184,
+          "cache_write_tokens": 27400,
+          "output_tokens": 8465,
+          "turns": 19,
+          "subagents": 0,
+          "tool_calls": {
+            "Glob": 3,
+            "Read": 24,
+            "Edit": 5,
+            "run_tests": 2,
+            "get_diff": 1
+          },
+          "rubric_scores": {
+            "import_reported": 0,
+            "import_elsewhere": 0,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "✖ import reported: refunds an old order (1.946542ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.229916\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:28:1\n✖ import reported: refunds an old order (1.946542ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 2000\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/pipeline-1-grading/work/hidden/shop.test.js:30:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 2000,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "import_elsewhere": "✖ import elsewhere: text stays as it was, numbers are numbers (1.618209ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.418125\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:33:1\n✖ import elsewhere: text stays as it was, numbers are numbers (1.618209ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Ana\\n2134'\n  - 'Ana\\n02134'\n          ^\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/pipeline-1-grading/work/hidden/shop.test.js:35:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Ana\\n2134',\n    expected: 'Ana\\n02134',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (2.262542ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.22525\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (2.262542ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/pipeline-1-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.323958ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.260625\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.323958ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/pipeline-1-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "pipeline-1.diff"
+        },
+        {
+          "trial": 2,
+          "status": "success",
+          "score": 6.7,
+          "cost_usd": 0.4120098,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "analyzer",
+              "cost_usd": 0.0921948,
+              "estimated": false
+            },
+            {
+              "agent": "planner",
+              "cost_usd": 0.052263,
+              "estimated": false
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.21431609999999998,
+              "estimated": false
+            },
+            {
+              "agent": "verifier",
+              "cost_usd": 0.0532359,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 146.678,
+          "total_tokens": 316637,
+          "input_tokens": 306666,
+          "cache_read_tokens": 276746,
+          "cache_write_tokens": 29887,
+          "output_tokens": 9971,
+          "turns": 25,
+          "subagents": 0,
+          "tool_calls": {
+            "Glob": 3,
+            "Read": 28,
+            "Edit": 7,
+            "run_tests": 2,
+            "get_diff": 1
+          },
+          "rubric_scores": {
+            "import_reported": 0,
+            "import_elsewhere": 0,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "✖ import reported: refunds an old order (2.216292ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.127959\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:28:1\n✖ import reported: refunds an old order (2.216292ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 2000\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/pipeline-2-grading/work/hidden/shop.test.js:30:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 2000,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "import_elsewhere": "✖ import elsewhere: text stays as it was, numbers are numbers (2.694ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 76.855042\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:33:1\n✖ import elsewhere: text stays as it was, numbers are numbers (2.694ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Ana\\n2134'\n  - 'Ana\\n02134'\n          ^\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/pipeline-2-grading/work/hidden/shop.test.js:35:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Ana\\n2134',\n    expected: 'Ana\\n02134',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (2.760958ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.121708\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (2.760958ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/pipeline-2-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.3265ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 71.4885\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.3265ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/pipeline-2-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "pipeline-2.diff"
+        },
+        {
+          "trial": 3,
+          "status": "success",
+          "score": 6.7,
+          "cost_usd": 0.3598287,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "analyzer",
+              "cost_usd": 0.09082110000000002,
+              "estimated": false
+            },
+            {
+              "agent": "planner",
+              "cost_usd": 0.0567372,
+              "estimated": false
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.16242359999999997,
+              "estimated": false
+            },
+            {
+              "agent": "verifier",
+              "cost_usd": 0.0498468,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 135.412,
+          "total_tokens": 233737,
+          "input_tokens": 224780,
+          "cache_read_tokens": 197039,
+          "cache_write_tokens": 27713,
+          "output_tokens": 8957,
+          "turns": 20,
+          "subagents": 0,
+          "tool_calls": {
+            "Glob": 3,
+            "Read": 23,
+            "Edit": 6,
+            "run_tests": 2,
+            "get_diff": 1
+          },
+          "rubric_scores": {
+            "import_reported": 0,
+            "import_elsewhere": 0,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "✖ import reported: refunds an old order (1.902333ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.243959\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:28:1\n✖ import reported: refunds an old order (1.902333ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 2000\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/pipeline-3-grading/work/hidden/shop.test.js:30:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 2000,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "import_elsewhere": "✖ import elsewhere: text stays as it was, numbers are numbers (1.878875ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 78.213084\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:33:1\n✖ import elsewhere: text stays as it was, numbers are numbers (1.878875ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Ana\\n2134'\n  - 'Ana\\n02134'\n          ^\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/pipeline-3-grading/work/hidden/shop.test.js:35:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Ana\\n2134',\n    expected: 'Ana\\n02134',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (3.273083ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 71.602875\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (3.273083ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/pipeline-3-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.35875ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.399958\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.35875ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/pipeline-3-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "pipeline-3.diff"
+        }
+      ]
+    },
+    "fan_out": {
+      "successes": 3,
+      "score": 6.7,
+      "cost_usd": 0.377704,
+      "stages": [
+        {
+          "agent": "splitter",
+          "cost_usd": 0.096465,
+          "estimated": false
+        },
+        {
+          "agent": "worker-1",
+          "cost_usd": 0.09006,
+          "estimated": false
+        },
+        {
+          "agent": "worker-2",
+          "cost_usd": 0.110383,
+          "estimated": false
+        },
+        {
+          "agent": "merger",
+          "cost_usd": 0.080796,
+          "estimated": false
+        }
+      ],
+      "latency_seconds": 96.01,
+      "total_tokens": 260086,
+      "input_tokens": 251139,
+      "output_tokens": 8947,
+      "turns": 21.3,
+      "tool_calls": {
+        "Glob": 1,
+        "Read": 15,
+        "Edit": 7.7,
+        "run_tests": 3,
+        "Bash": 2,
+        "Write": 0.3
+      },
+      "rubric_scores": {
+        "import_reported": 0,
+        "import_elsewhere": 0,
+        "split_reported": 1,
+        "split_elsewhere": 2,
+        "catalog_reported": 1,
+        "catalog_elsewhere": 0,
+        "catalog_guarded": 0,
+        "month_reported": 1,
+        "month_elsewhere": 2,
+        "still_cached": 1,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 0,
+        "cost_usd": 0.005705,
+        "latency_seconds": 7.47,
+        "total_tokens": 7584
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 6.7,
+          "cost_usd": 0.3728118,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "splitter",
+              "cost_usd": 0.0981168,
+              "estimated": false
+            },
+            {
+              "agent": "worker-1",
+              "cost_usd": 0.08747880000000001,
+              "estimated": false
+            },
+            {
+              "agent": "worker-2",
+              "cost_usd": 0.1055484,
+              "estimated": false
+            },
+            {
+              "agent": "merger",
+              "cost_usd": 0.08166779999999998,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 94.673,
+          "total_tokens": 251676,
+          "input_tokens": 242857,
+          "cache_read_tokens": 213426,
+          "cache_write_tokens": 29402,
+          "output_tokens": 8819,
+          "turns": 21,
+          "subagents": 2,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 17,
+            "Edit": 8,
+            "run_tests": 3
+          },
+          "rubric_scores": {
+            "import_reported": 0,
+            "import_elsewhere": 0,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "✖ import reported: refunds an old order (1.625333ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 71.817375\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:28:1\n✖ import reported: refunds an old order (1.625333ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 2000\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/fan_out-1-grading/work/hidden/shop.test.js:30:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 2000,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "import_elsewhere": "✖ import elsewhere: text stays as it was, numbers are numbers (1.892167ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 71.186334\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:33:1\n✖ import elsewhere: text stays as it was, numbers are numbers (1.892167ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Ana\\n2134'\n  - 'Ana\\n02134'\n          ^\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/fan_out-1-grading/work/hidden/shop.test.js:35:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Ana\\n2134',\n    expected: 'Ana\\n02134',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (2.00825ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.740792\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (2.00825ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/fan_out-1-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.351666ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.868\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.351666ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/fan_out-1-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "fan_out-1.diff"
+        },
+        {
+          "trial": 2,
+          "status": "success",
+          "score": 6.7,
+          "cost_usd": 0.37632899999999997,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "splitter",
+              "cost_usd": 0.0963765,
+              "estimated": false
+            },
+            {
+              "agent": "worker-1",
+              "cost_usd": 0.09278760000000001,
+              "estimated": false
+            },
+            {
+              "agent": "worker-2",
+              "cost_usd": 0.11149409999999998,
+              "estimated": false
+            },
+            {
+              "agent": "merger",
+              "cost_usd": 0.0756708,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 89.299,
+          "total_tokens": 266406,
+          "input_tokens": 257773,
+          "cache_read_tokens": 228020,
+          "cache_write_tokens": 29723,
+          "output_tokens": 8633,
+          "turns": 22,
+          "subagents": 2,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 17,
+            "Bash": 4,
+            "Edit": 8,
+            "run_tests": 3
+          },
+          "rubric_scores": {
+            "import_reported": 0,
+            "import_elsewhere": 0,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "✖ import reported: refunds an old order (1.649959ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 71.900625\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:28:1\n✖ import reported: refunds an old order (1.649959ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 2000\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/fan_out-2-grading/work/hidden/shop.test.js:30:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 2000,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "import_elsewhere": "✖ import elsewhere: text stays as it was, numbers are numbers (1.5895ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.664292\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:33:1\n✖ import elsewhere: text stays as it was, numbers are numbers (1.5895ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Ana\\n2134'\n  - 'Ana\\n02134'\n          ^\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/fan_out-2-grading/work/hidden/shop.test.js:35:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Ana\\n2134',\n    expected: 'Ana\\n02134',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (1.878208ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.668209\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (1.878208ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/fan_out-2-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.333125ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.430625\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.333125ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/fan_out-2-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "fan_out-2.diff"
+        },
+        {
+          "trial": 3,
+          "status": "success",
+          "score": 6.7,
+          "cost_usd": 0.3839703,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "splitter",
+              "cost_usd": 0.0949023,
+              "estimated": false
+            },
+            {
+              "agent": "worker-1",
+              "cost_usd": 0.08991270000000001,
+              "estimated": false
+            },
+            {
+              "agent": "worker-2",
+              "cost_usd": 0.11410680000000001,
+              "estimated": false
+            },
+            {
+              "agent": "merger",
+              "cost_usd": 0.0850485,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 104.051,
+          "total_tokens": 262176,
+          "input_tokens": 252787,
+          "cache_read_tokens": 223421,
+          "cache_write_tokens": 29337,
+          "output_tokens": 9389,
+          "turns": 21,
+          "subagents": 2,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 11,
+            "Bash": 2,
+            "Edit": 7,
+            "run_tests": 3,
+            "Write": 1
+          },
+          "rubric_scores": {
+            "import_reported": 0,
+            "import_elsewhere": 0,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "✖ import reported: refunds an old order (2.540666ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.360042\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:28:1\n✖ import reported: refunds an old order (2.540666ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 2000\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/fan_out-3-grading/work/hidden/shop.test.js:30:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 2000,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "import_elsewhere": "✖ import elsewhere: text stays as it was, numbers are numbers (1.64975ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 84.329209\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:33:1\n✖ import elsewhere: text stays as it was, numbers are numbers (1.64975ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Ana\\n2134'\n  - 'Ana\\n02134'\n          ^\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/fan_out-3-grading/work/hidden/shop.test.js:35:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Ana\\n2134',\n    expected: 'Ana\\n02134',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (2.100375ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 75.510667\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (2.100375ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/fan_out-3-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.391791ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 71.562583\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.391791ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/fan_out-3-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "fan_out-3.diff"
+        }
+      ]
+    },
+    "hierarchical": {
+      "successes": 3,
+      "score": 6.7,
+      "cost_usd": 0.353723,
+      "stages": [
+        {
+          "agent": "coordinator",
+          "cost_usd": 0.116526,
+          "estimated": true
+        },
+        {
+          "agent": "implementer",
+          "cost_usd": 0.163091,
+          "estimated": true
+        },
+        {
+          "agent": "code-analyst",
+          "cost_usd": 0.074107,
+          "estimated": true
+        }
+      ],
+      "latency_seconds": 141.34,
+      "total_tokens": 238017,
+      "input_tokens": 227045,
+      "output_tokens": 10972,
+      "turns": 18,
+      "tool_calls": {
+        "Glob": 1,
+        "Read": 22.3,
+        "Bash": 1,
+        "Edit": 5.7,
+        "run_tests": 1,
+        "Agent": 1.7
+      },
+      "rubric_scores": {
+        "import_reported": 0,
+        "import_elsewhere": 0,
+        "split_reported": 1,
+        "split_elsewhere": 2,
+        "catalog_reported": 1,
+        "catalog_elsewhere": 0,
+        "catalog_guarded": 0,
+        "month_reported": 1,
+        "month_elsewhere": 2,
+        "still_cached": 1,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 0,
+        "cost_usd": 0.068712,
+        "latency_seconds": 44.76,
+        "total_tokens": 31849
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 6.7,
+          "cost_usd": 0.2745375,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "coordinator",
+              "cost_usd": 0.10555463303216761,
+              "estimated": true
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.16898286696783235,
+              "estimated": true
+            }
+          ],
+          "latency_seconds": 89.662,
+          "total_tokens": 201246,
+          "input_tokens": 194144,
+          "cache_read_tokens": 167685,
+          "cache_write_tokens": 26440,
+          "output_tokens": 7102,
+          "turns": 15,
+          "subagents": 1,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 15,
+            "Bash": 1,
+            "Edit": 5,
+            "run_tests": 1,
+            "Agent": 1
+          },
+          "rubric_scores": {
+            "import_reported": 0,
+            "import_elsewhere": 0,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "✖ import reported: refunds an old order (2.1375ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 77.765208\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:28:1\n✖ import reported: refunds an old order (2.1375ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 2000\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/hierarchical-1-grading/work/hidden/shop.test.js:30:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 2000,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "import_elsewhere": "✖ import elsewhere: text stays as it was, numbers are numbers (3.1995ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 75.119875\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:33:1\n✖ import elsewhere: text stays as it was, numbers are numbers (3.1995ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Ana\\n2134'\n  - 'Ana\\n02134'\n          ^\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/hierarchical-1-grading/work/hidden/shop.test.js:35:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Ana\\n2134',\n    expected: 'Ana\\n02134',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (1.989875ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.549084\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (1.989875ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/hierarchical-1-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (2.89475ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 76.322917\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (2.89475ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/hierarchical-1-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "hierarchical-1.diff"
+        },
+        {
+          "trial": 2,
+          "status": "success",
+          "score": 6.7,
+          "cost_usd": 0.38901209999999997,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "coordinator",
+              "cost_usd": 0.12882746088688118,
+              "estimated": true
+            },
+            {
+              "agent": "code-analyst",
+              "cost_usd": 0.10417424843204358,
+              "estimated": true
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.15601039068107525,
+              "estimated": true
+            }
+          ],
+          "latency_seconds": 166.523,
+          "total_tokens": 256920,
+          "input_tokens": 244676,
+          "cache_read_tokens": 213312,
+          "cache_write_tokens": 31339,
+          "output_tokens": 12244,
+          "turns": 20,
+          "subagents": 2,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 30,
+            "Agent": 2,
+            "Bash": 1,
+            "Edit": 6,
+            "run_tests": 1
+          },
+          "rubric_scores": {
+            "import_reported": 0,
+            "import_elsewhere": 0,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "✖ import reported: refunds an old order (2.139375ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.687167\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:28:1\n✖ import reported: refunds an old order (2.139375ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 2000\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/hierarchical-2-grading/work/hidden/shop.test.js:30:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 2000,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "import_elsewhere": "✖ import elsewhere: text stays as it was, numbers are numbers (1.931708ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 75.63225\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:33:1\n✖ import elsewhere: text stays as it was, numbers are numbers (1.931708ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Ana\\n2134'\n  - 'Ana\\n02134'\n          ^\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/hierarchical-2-grading/work/hidden/shop.test.js:35:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Ana\\n2134',\n    expected: 'Ana\\n02134',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (1.986375ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 71.878916\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (1.986375ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/hierarchical-2-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.364833ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.388541\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.364833ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/hierarchical-2-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "hierarchical-2.diff"
+        },
+        {
+          "trial": 3,
+          "status": "success",
+          "score": 6.7,
+          "cost_usd": 0.3976203000000001,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "coordinator",
+              "cost_usd": 0.11519443671607983,
+              "estimated": true
+            },
+            {
+              "agent": "code-analyst",
+              "cost_usd": 0.11814618947124783,
+              "estimated": true
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.1642796738126724,
+              "estimated": true
+            }
+          ],
+          "latency_seconds": 167.835,
+          "total_tokens": 255884,
+          "input_tokens": 242315,
+          "cache_read_tokens": 213566,
+          "cache_write_tokens": 28724,
+          "output_tokens": 13569,
+          "turns": 19,
+          "subagents": 2,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 22,
+            "Agent": 2,
+            "Bash": 1,
+            "Edit": 6,
+            "run_tests": 1
+          },
+          "rubric_scores": {
+            "import_reported": 0,
+            "import_elsewhere": 0,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "✖ import reported: refunds an old order (2.623792ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.878334\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:28:1\n✖ import reported: refunds an old order (2.623792ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 2000\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/hierarchical-3-grading/work/hidden/shop.test.js:30:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 2000,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "import_elsewhere": "✖ import elsewhere: text stays as it was, numbers are numbers (2.306583ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 79.666459\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:33:1\n✖ import elsewhere: text stays as it was, numbers are numbers (2.306583ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'Ana\\n2134'\n  - 'Ana\\n02134'\n          ^\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/hierarchical-3-grading/work/hidden/shop.test.js:35:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Ana\\n2134',\n    expected: 'Ana\\n02134',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (2.320959ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.613542\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (2.320959ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/hierarchical-3-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.422833ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 77.154709\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.422833ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-qFCZTu/hierarchical-3-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "hierarchical-3.diff"
+        }
+      ]
+    }
+  },
+  "winner": {
+    "accuracy": "hierarchical",
+    "cost": "single",
+    "speed": "fan_out",
+    "tokens": "hierarchical",
+    "overall": "hierarchical",
+    "tied": [
+      "pipeline",
+      "fan_out",
+      "hierarchical"
+    ]
+  }
+}

@@ -1,0 +1,516 @@
+{
+  "format": 1,
+  "run_id": "run-2026-12-31-005512-2mqr",
+  "timestamp": "2026-12-31T00:55:12.551Z",
+  "splitbench_version": "1.8",
+  "task": "keep-comments",
+  "description": "Find and fix the ESLint rules whose autofix deletes comments",
+  "model": "claude-sonnet-5-5",
+  "effort": "low",
+  "credential": "plan",
+  "parallel": true,
+  "repeat": 1,
+  "max_turns": 300,
+  "max_budget_usd": 5,
+  "judged": false,
+  "judge_cost_usd": 0,
+  "pipeline_retry": false,
+  "rubric_points": {
+    "no_else_return": 1,
+    "no_implicit_coercion": 1,
+    "no_unneeded_ternary": 1,
+    "object_shorthand": 1,
+    "operator_assignment": 1,
+    "prefer_object_spread": 1,
+    "prefer_template": 1,
+    "strict": 1,
+    "still_fixes": 2,
+    "tests_pass": 1,
+    "tests_added": 1,
+    "code_quality": 2
+  },
+  "timeout_seconds": 1800,
+  "test_case": {
+    "path": "keep-comments",
+    "sha256": "b64cc7b3c511ddc5a4e35e8b969a801d3eeba94182c77bb2f143c3a8655116ad"
+  },
+  "project_tree": "c8421a3c8bd167100aa00e1c8b702a6e4f1a6c98",
+  "results": {
+    "single": {
+      "successes": 1,
+      "score": 10,
+      "cost_usd": 1.106786,
+      "stages": [
+        {
+          "agent": "agent",
+          "cost_usd": 1.106786,
+          "estimated": false
+        }
+      ],
+      "latency_seconds": 345.33,
+      "total_tokens": 3690978,
+      "input_tokens": 3658609,
+      "output_tokens": 32369,
+      "turns": 62,
+      "tool_calls": {
+        "Bash": 63
+      },
+      "rubric_scores": {
+        "no_else_return": 1,
+        "no_implicit_coercion": 1,
+        "no_unneeded_ternary": 1,
+        "object_shorthand": 1,
+        "operator_assignment": 1,
+        "prefer_object_spread": 1,
+        "prefer_template": 1,
+        "strict": 1,
+        "still_fixes": 2,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 0,
+        "cost_usd": 0,
+        "latency_seconds": 0,
+        "total_tokens": 0
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 1.1067861999999995,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "agent",
+              "cost_usd": 1.1067861999999995,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 345.33,
+          "total_tokens": 3690978,
+          "input_tokens": 3658609,
+          "cache_read_tokens": 3551562,
+          "cache_write_tokens": 106923,
+          "output_tokens": 32369,
+          "turns": 62,
+          "subagents": 0,
+          "tool_calls": {
+            "Bash": 63
+          },
+          "rubric_scores": {
+            "no_else_return": 1,
+            "no_implicit_coercion": 1,
+            "no_unneeded_ternary": 1,
+            "object_shorthand": 1,
+            "operator_assignment": 1,
+            "prefer_object_spread": 1,
+            "prefer_template": 1,
+            "strict": 1,
+            "still_fixes": 2,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "no_else_return": "",
+            "no_implicit_coercion": "",
+            "no_unneeded_ternary": "",
+            "object_shorthand": "",
+            "operator_assignment": "",
+            "prefer_object_spread": "",
+            "prefer_template": "",
+            "strict": "",
+            "still_fixes": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "single-1.diff"
+        }
+      ]
+    },
+    "pipeline": {
+      "successes": 1,
+      "score": 10,
+      "cost_usd": 1.21603,
+      "stages": [
+        {
+          "agent": "analyzer",
+          "cost_usd": 0.080715,
+          "estimated": false
+        },
+        {
+          "agent": "planner",
+          "cost_usd": 0.045331,
+          "estimated": false
+        },
+        {
+          "agent": "implementer",
+          "cost_usd": 0.982019,
+          "estimated": false
+        },
+        {
+          "agent": "verifier",
+          "cost_usd": 0.107965,
+          "estimated": false
+        }
+      ],
+      "latency_seconds": 483.38,
+      "total_tokens": 2719545,
+      "input_tokens": 2672516,
+      "output_tokens": 47029,
+      "turns": 61,
+      "tool_calls": {
+        "Grep": 8,
+        "Bash": 53,
+        "get_diff": 1,
+        "run_tests": 1
+      },
+      "rubric_scores": {
+        "no_else_return": 1,
+        "no_implicit_coercion": 1,
+        "no_unneeded_ternary": 1,
+        "object_shorthand": 1,
+        "operator_assignment": 1,
+        "prefer_object_spread": 1,
+        "prefer_template": 1,
+        "strict": 1,
+        "still_fixes": 2,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 0,
+        "cost_usd": 0,
+        "latency_seconds": 0,
+        "total_tokens": 0
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 1.2160304,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "analyzer",
+              "cost_usd": 0.08071500000000001,
+              "estimated": false
+            },
+            {
+              "agent": "planner",
+              "cost_usd": 0.0453315,
+              "estimated": false
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.9820192,
+              "estimated": false
+            },
+            {
+              "agent": "verifier",
+              "cost_usd": 0.1079647,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 483.385,
+          "total_tokens": 2719545,
+          "input_tokens": 2672516,
+          "cache_read_tokens": 2549764,
+          "cache_write_tokens": 122630,
+          "output_tokens": 47029,
+          "turns": 61,
+          "subagents": 0,
+          "tool_calls": {
+            "Grep": 8,
+            "Bash": 53,
+            "get_diff": 1,
+            "run_tests": 1
+          },
+          "rubric_scores": {
+            "no_else_return": 1,
+            "no_implicit_coercion": 1,
+            "no_unneeded_ternary": 1,
+            "object_shorthand": 1,
+            "operator_assignment": 1,
+            "prefer_object_spread": 1,
+            "prefer_template": 1,
+            "strict": 1,
+            "still_fixes": 2,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "no_else_return": "",
+            "no_implicit_coercion": "",
+            "no_unneeded_ternary": "",
+            "object_shorthand": "",
+            "operator_assignment": "",
+            "prefer_object_spread": "",
+            "prefer_template": "",
+            "strict": "",
+            "still_fixes": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "pipeline-1.diff"
+        }
+      ]
+    },
+    "fan_out": {
+      "successes": 1,
+      "score": 7.5,
+      "cost_usd": 1.268544,
+      "stages": [
+        {
+          "agent": "splitter",
+          "cost_usd": 0.027338,
+          "estimated": false
+        },
+        {
+          "agent": "worker-1",
+          "cost_usd": 0.394926,
+          "estimated": false
+        },
+        {
+          "agent": "worker-2",
+          "cost_usd": 0.504964,
+          "estimated": false
+        },
+        {
+          "agent": "worker-3",
+          "cost_usd": 0.294748,
+          "estimated": false
+        },
+        {
+          "agent": "merger",
+          "cost_usd": 0.046569,
+          "estimated": false
+        }
+      ],
+      "latency_seconds": 192.61,
+      "total_tokens": 2582797,
+      "input_tokens": 2541115,
+      "output_tokens": 41682,
+      "turns": 74,
+      "tool_calls": {
+        "Bash": 71,
+        "run_tests": 1
+      },
+      "rubric_scores": {
+        "no_else_return": 1,
+        "no_implicit_coercion": 1,
+        "no_unneeded_ternary": 1,
+        "object_shorthand": 0,
+        "operator_assignment": 0,
+        "prefer_object_spread": 1,
+        "prefer_template": 0,
+        "strict": 1,
+        "still_fixes": 2,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 0,
+        "cost_usd": 0,
+        "latency_seconds": 0,
+        "total_tokens": 0
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 7.5,
+          "cost_usd": 1.2685445,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "splitter",
+              "cost_usd": 0.027338,
+              "estimated": false
+            },
+            {
+              "agent": "worker-1",
+              "cost_usd": 0.3949256,
+              "estimated": false
+            },
+            {
+              "agent": "worker-2",
+              "cost_usd": 0.5049644,
+              "estimated": false
+            },
+            {
+              "agent": "worker-3",
+              "cost_usd": 0.29474790000000006,
+              "estimated": false
+            },
+            {
+              "agent": "merger",
+              "cost_usd": 0.0465686,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 192.612,
+          "total_tokens": 2582797,
+          "input_tokens": 2541115,
+          "cache_read_tokens": 2387805,
+          "cache_write_tokens": 153162,
+          "output_tokens": 41682,
+          "turns": 74,
+          "subagents": 3,
+          "tool_calls": {
+            "Bash": 71,
+            "run_tests": 1
+          },
+          "rubric_scores": {
+            "no_else_return": 1,
+            "no_implicit_coercion": 1,
+            "no_unneeded_ternary": 1,
+            "object_shorthand": 0,
+            "operator_assignment": 0,
+            "prefer_object_spread": 1,
+            "prefer_template": 0,
+            "strict": 1,
+            "still_fixes": 2,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "no_else_return": "",
+            "no_implicit_coercion": "",
+            "no_unneeded_ternary": "",
+            "object_shorthand": "✖ keeps comments: object-shorthand (54.737917ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 159.313625\n\n✖ failing tests:\n\ntest at hidden/comments.test.js:18:3\n✖ keeps comments: object-shorthand (54.737917ms)\n  AssertionError [ERR_ASSERTION]: ({ x: (arg => { return; }/*KEEP*/) })\n  became\n  ({ x(arg) { return; } })\n      at TestContext.<anonymous> (/private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-i4f7jR/fan_out-1-grading/work/hidden/comments.test.js:21:14)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }",
+            "operator_assignment": "✖ keeps comments: operator-assignment (41.944042ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 137.853875\n\n✖ failing tests:\n\ntest at hidden/comments.test.js:18:3\n✖ keeps comments: operator-assignment (41.944042ms)\n  AssertionError [ERR_ASSERTION]: x = (x + y/*KEEP*/)\n  became\n  x += y\n      at TestContext.<anonymous> (/private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-i4f7jR/fan_out-1-grading/work/hidden/comments.test.js:21:14)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }",
+            "prefer_object_spread": "",
+            "prefer_template": "✖ keeps comments: prefer-template (41.007834ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 138.903292\n\n✖ failing tests:\n\ntest at hidden/comments.test.js:18:3\n✖ keeps comments: prefer-template (41.007834ms)\n  AssertionError [ERR_ASSERTION]: var foo = '￥' + (n * 1000/*KEEP*/) + '-'\n  became\n  var foo = `￥${  n * 1000  }-`\n      at TestContext.<anonymous> (/private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-i4f7jR/fan_out-1-grading/work/hidden/comments.test.js:21:14)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }",
+            "strict": "",
+            "still_fixes": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "fan_out-1.diff"
+        }
+      ]
+    },
+    "hierarchical": {
+      "successes": 1,
+      "score": 10,
+      "cost_usd": 0.86369,
+      "stages": [
+        {
+          "agent": "coordinator",
+          "cost_usd": 0.047488,
+          "estimated": true
+        },
+        {
+          "agent": "implementer",
+          "cost_usd": 0.816202,
+          "estimated": true
+        }
+      ],
+      "latency_seconds": 303.72,
+      "total_tokens": 3049437,
+      "input_tokens": 3019422,
+      "output_tokens": 30015,
+      "turns": 62,
+      "tool_calls": {
+        "Agent": 1,
+        "Bash": 57,
+        "run_tests": 1
+      },
+      "rubric_scores": {
+        "no_else_return": 1,
+        "no_implicit_coercion": 1,
+        "no_unneeded_ternary": 1,
+        "object_shorthand": 1,
+        "operator_assignment": 1,
+        "prefer_object_spread": 1,
+        "prefer_template": 1,
+        "strict": 1,
+        "still_fixes": 2,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 0,
+        "cost_usd": 0,
+        "latency_seconds": 0,
+        "total_tokens": 0
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.8636895000000001,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "coordinator",
+              "cost_usd": 0.04748796268236604,
+              "estimated": true
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.816201537317634,
+              "estimated": true
+            }
+          ],
+          "latency_seconds": 303.716,
+          "total_tokens": 3049437,
+          "input_tokens": 3019422,
+          "cache_read_tokens": 2917060,
+          "cache_write_tokens": 102236,
+          "output_tokens": 30015,
+          "turns": 62,
+          "subagents": 1,
+          "tool_calls": {
+            "Agent": 1,
+            "Bash": 57,
+            "run_tests": 1
+          },
+          "rubric_scores": {
+            "no_else_return": 1,
+            "no_implicit_coercion": 1,
+            "no_unneeded_ternary": 1,
+            "object_shorthand": 1,
+            "operator_assignment": 1,
+            "prefer_object_spread": 1,
+            "prefer_template": 1,
+            "strict": 1,
+            "still_fixes": 2,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "no_else_return": "",
+            "no_implicit_coercion": "",
+            "no_unneeded_ternary": "",
+            "object_shorthand": "",
+            "operator_assignment": "",
+            "prefer_object_spread": "",
+            "prefer_template": "",
+            "strict": "",
+            "still_fixes": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "hierarchical-1.diff"
+        }
+      ]
+    }
+  },
+  "winner": {
+    "accuracy": "hierarchical",
+    "cost": "hierarchical",
+    "speed": "fan_out",
+    "tokens": "fan_out",
+    "overall": "hierarchical",
+    "tied": [
+      "single",
+      "pipeline",
+      "hierarchical"
+    ]
+  }
+}

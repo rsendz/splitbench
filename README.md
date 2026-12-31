@@ -7,6 +7,12 @@ Should this be one agent, or several? splitbench gives the same coding task to
 four agent architectures, grades what each one produced with tests they never
 see, and compares score, cost and latency.
 
+**So far, the model has mattered more than the architecture.** I asked four
+Claude models to find and fix eight faulty rules in the ESLint codebase. On
+Sonnet 5.6 every architecture fixed all eight. On Sonnet 4.6 none fixed more
+than four. Extra agents helped some models and got in the way of others.
+[The numbers](#what-i-found) are below.
+
 ```
        ┌─▶ single        one agent ───────────────────────────────────────┐
        ├─▶ pipeline      analyzer ─▶ planner ─▶ implementer ─▶ verifier ──┤
@@ -30,7 +36,7 @@ npm install
 npx splitbench run add-input-validation --model haiku --effort low
 ```
 
-That is the cheapest way to try it. Leave out the options to run it on Sonnet.
+That costs a few cents for all four. Leave out the options to run it on Sonnet.
 `npm link` makes `splitbench` available everywhere, without `npx`.
 
 macOS needs nothing else. On Ubuntu and Debian, run
@@ -75,11 +81,63 @@ model, effort and base instructions. Budget and turn limits apply to an
 architecture as a whole, however many agents it uses. Your own `CLAUDE.md`,
 settings, skills and MCP servers are not loaded.
 
-## Reading a result
+## What I found
 
-**Don't read a ranking into a few runs of a few tasks.** Agents do something
-different every time. Use `--repeat 5` to see the spread, and `--sequential` when
-latency matters, so they don't compete for your rate limit.
+I ran three of the built-in tasks on four models on December 30, 2026, with
+splitbench 1.8 and version 0.3.358 of the Agent SDK. Every model got the same
+settings: low effort, the test case's own limits, all four architectures at once
+and no judge. Scores are out of 10, and the cost is for all four architectures
+together.
+
+`keep-comments`, the largest task, is to find and fix eight faulty rules in the
+ESLint codebase. **This is one run per model**, so a single unlucky agent can
+change a row:
+
+| Model | Single Agent | Pipeline | Fan-Out | Hierarchical | Cost |
+| --- | --- | --- | --- | --- | --- |
+| Claude Sonnet 5.6 | 10.0 | 10.0 | 10.0 | 10.0 | $5.78 |
+| Claude Sonnet 5.5 | 10.0 | 10.0 | 7.5 | 10.0 | $4.46 |
+| Claude Haiku 5.5 | 7.5* | 10.0 | 7.5 | 6.7 | $0.97 |
+| Claude Sonnet 4.6 | 5.8 | 5.8 | 6.7 | 5.8* | $13.44 |
+
+\* Ran out of time after 30 minutes, and was graded on what it had done by then.
+
+`fix-root-causes` hides four causes behind four bug reports. These are averages
+of three runs:
+
+| Model | Single Agent | Pipeline | Fan-Out | Hierarchical | Cost |
+| --- | --- | --- | --- | --- | --- |
+| Claude Sonnet 5.6 | 10.0 | 10.0 | 10.0 | 10.0 | $1.06 |
+| Claude Sonnet 5.5 | 8.2 | 9.8 | 9.1 | 9.5 | $0.68 |
+| Claude Haiku 5.5 | 10.0 | 9.8 | 9.3 | 10.0 | $0.10 |
+| Claude Sonnet 4.6 | 6.0 | 6.7 | 6.7 | 6.7 | $1.37 |
+
+`add-input-validation` turned out to be too easy to tell them apart. All 48
+agent runs scored 10, and the single agent was the cheapest and the fastest on
+every model.
+
+- **Sonnet 5.6 never needed the extra agents.** It scored 10 every time, and the
+  single agent was always the cheapest. On `keep-comments` the pipeline and the
+  hierarchical team took about three times as long as the single agent. Fan-out
+  was slightly faster.
+- **Extra agents helped where one agent fell short.** On `fix-root-causes` they
+  scored higher than the single agent on Sonnet 5.5 and 4.6. Splitting up the
+  work also hurt: fan-out missed three of the ESLint rules on Sonnet 5.5, where
+  the other three architectures missed none.
+- **Haiku 5.5 did far better than its price suggests.** Its pipeline fixed all
+  eight ESLint rules for $0.24, where the cheapest Sonnet agents to do that cost
+  $0.86. Its other architectures missed one to four, so I'd want more runs before
+  counting on it.
+- **Sonnet 4.6 often fixed the symptom.** In 11 of 12 runs of `fix-root-causes`
+  it stopped a refund from crashing but left the import that broke the order, so
+  the refund was still wrong.
+
+The result files are in [`docs/results`](docs/results). Their timestamps are in
+UTC, so the `keep-comments` ones say December 31.
+
+**These are few runs of few tasks, so don't read a ranking into them.** Agents do
+something different every time. Use `--repeat 5` to see the spread, and
+`--sequential` when latency matters, so they don't compete for your rate limit.
 
 The star goes to the highest score. Scores within 0.5 of it are a tie, which the
 lower cost decides, then the lower latency. An architecture that hit a limit or
@@ -165,7 +223,7 @@ override the file, and options override both.
 | `fix-async-bug` | Find and fix race conditions in an inventory service |
 | `fix-root-causes` | Trace four bug reports in a small shop to their shared causes |
 | `implement-toolkit` | Implement three unrelated modules from their specs, which suits agents working in parallel |
-| `keep-comments` | Find and fix the ESLint rules whose autofix deletes comments. Downloads ESLint |
+| `keep-comments` | Find and fix the ESLint rules whose autofix deletes comments. Downloads ESLint, and takes 10 to 30 minutes |
 | `refactor-to-typescript` | Convert a JavaScript module to strict TypeScript |
 | `add-test-coverage` | Write tests for a module, graded by how many deliberately broken versions they catch |
 | `extract-component` | Move part of a React component into its own file without changing the output |

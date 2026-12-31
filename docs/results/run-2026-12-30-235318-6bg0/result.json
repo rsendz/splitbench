@@ -1,0 +1,1107 @@
+{
+  "format": 1,
+  "run_id": "run-2026-12-30-235318-6bg0",
+  "timestamp": "2026-12-30T23:53:18.332Z",
+  "splitbench_version": "1.8",
+  "task": "fix-root-causes",
+  "description": "Trace four bug reports to their causes",
+  "model": "claude-sonnet-5-6",
+  "effort": "low",
+  "credential": "plan",
+  "parallel": true,
+  "repeat": 3,
+  "max_turns": 50,
+  "max_budget_usd": 3,
+  "judged": false,
+  "judge_cost_usd": 0,
+  "pipeline_retry": false,
+  "rubric_points": {
+    "import_reported": 1,
+    "import_elsewhere": 2,
+    "split_reported": 1,
+    "split_elsewhere": 2,
+    "catalog_reported": 1,
+    "catalog_elsewhere": 1,
+    "catalog_guarded": 1,
+    "month_reported": 1,
+    "month_elsewhere": 2,
+    "still_cached": 1,
+    "tests_pass": 1,
+    "tests_added": 1,
+    "code_quality": 2
+  },
+  "timeout_seconds": 900,
+  "test_case": {
+    "path": "fix-root-causes",
+    "sha256": "7f3cebae45ef82b2ade14347f8e9dbce28308a45a17c95aae8abf316f8a1166b"
+  },
+  "project_tree": "c2eb1e9b878d6d41d7a8e63426a10fc03501ae72",
+  "results": {
+    "single": {
+      "successes": 3,
+      "score": 10,
+      "cost_usd": 0.111634,
+      "stages": [
+        {
+          "agent": "agent",
+          "cost_usd": 0.111634,
+          "estimated": false
+        }
+      ],
+      "latency_seconds": 35.63,
+      "total_tokens": 56494,
+      "input_tokens": 51215,
+      "output_tokens": 5279,
+      "turns": 3.7,
+      "tool_calls": {
+        "Bash": 2.7,
+        "run_tests": 1
+      },
+      "rubric_scores": {
+        "import_reported": 1,
+        "import_elsewhere": 2,
+        "split_reported": 1,
+        "split_elsewhere": 2,
+        "catalog_reported": 1,
+        "catalog_elsewhere": 1,
+        "catalog_guarded": 1,
+        "month_reported": 1,
+        "month_elsewhere": 2,
+        "still_cached": 1,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 0,
+        "cost_usd": 0.005203,
+        "latency_seconds": 0.92,
+        "total_tokens": 3102
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.1102717,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "agent",
+              "cost_usd": 0.1102717,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 36.506,
+          "total_tokens": 58142,
+          "input_tokens": 52836,
+          "cache_read_tokens": 39517,
+          "cache_write_tokens": 13311,
+          "output_tokens": 5306,
+          "turns": 4,
+          "subagents": 0,
+          "tool_calls": {
+            "Bash": 3,
+            "run_tests": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 1,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "single-1.diff"
+        },
+        {
+          "trial": 2,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.1173827,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "agent",
+              "cost_usd": 0.1173827,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 34.664,
+          "total_tokens": 52916,
+          "input_tokens": 47576,
+          "cache_read_tokens": 32387,
+          "cache_write_tokens": 15183,
+          "output_tokens": 5340,
+          "turns": 3,
+          "subagents": 0,
+          "tool_calls": {
+            "Bash": 2,
+            "run_tests": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 1,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "single-2.diff"
+        },
+        {
+          "trial": 3,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.1072486,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "agent",
+              "cost_usd": 0.1072486,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 35.713,
+          "total_tokens": 58424,
+          "input_tokens": 53232,
+          "cache_read_tokens": 40406,
+          "cache_write_tokens": 12818,
+          "output_tokens": 5192,
+          "turns": 4,
+          "subagents": 0,
+          "tool_calls": {
+            "Bash": 3,
+            "run_tests": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 1,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "single-3.diff"
+        }
+      ]
+    },
+    "pipeline": {
+      "successes": 3,
+      "score": 10,
+      "cost_usd": 0.34096,
+      "stages": [
+        {
+          "agent": "analyzer",
+          "cost_usd": 0.083299,
+          "estimated": false
+        },
+        {
+          "agent": "planner",
+          "cost_usd": 0.052366,
+          "estimated": false
+        },
+        {
+          "agent": "implementer",
+          "cost_usd": 0.094498,
+          "estimated": false
+        },
+        {
+          "agent": "verifier",
+          "cost_usd": 0.110797,
+          "estimated": false
+        }
+      ],
+      "latency_seconds": 98.64,
+      "total_tokens": 161796,
+      "input_tokens": 147253,
+      "output_tokens": 14544,
+      "turns": 12.3,
+      "tool_calls": {
+        "Glob": 1,
+        "Read": 17,
+        "Grep": 1.7,
+        "Bash": 5.3,
+        "run_tests": 2,
+        "get_diff": 1
+      },
+      "rubric_scores": {
+        "import_reported": 1,
+        "import_elsewhere": 2,
+        "split_reported": 1,
+        "split_elsewhere": 2,
+        "catalog_reported": 1,
+        "catalog_elsewhere": 1,
+        "catalog_guarded": 1,
+        "month_reported": 1,
+        "month_elsewhere": 2,
+        "still_cached": 1,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 0,
+        "cost_usd": 0.003151,
+        "latency_seconds": 5.14,
+        "total_tokens": 4359
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.33934850000000005,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "analyzer",
+              "cost_usd": 0.0840707,
+              "estimated": false
+            },
+            {
+              "agent": "planner",
+              "cost_usd": 0.054179899999999996,
+              "estimated": false
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.09459890000000001,
+              "estimated": false
+            },
+            {
+              "agent": "verifier",
+              "cost_usd": 0.10649900000000001,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 100.791,
+          "total_tokens": 166824,
+          "input_tokens": 151920,
+          "cache_read_tokens": 107005,
+          "cache_write_tokens": 44889,
+          "output_tokens": 14904,
+          "turns": 13,
+          "subagents": 0,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 17,
+            "Grep": 2,
+            "Bash": 6,
+            "run_tests": 2,
+            "get_diff": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 1,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "pipeline-1.diff"
+        },
+        {
+          "trial": 2,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.34459059999999997,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "analyzer",
+              "cost_usd": 0.08396290000000001,
+              "estimated": false
+            },
+            {
+              "agent": "planner",
+              "cost_usd": 0.0550597,
+              "estimated": false
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.0921742,
+              "estimated": false
+            },
+            {
+              "agent": "verifier",
+              "cost_usd": 0.11339380000000002,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 102.36,
+          "total_tokens": 159487,
+          "input_tokens": 144525,
+          "cache_read_tokens": 98226,
+          "cache_write_tokens": 46275,
+          "output_tokens": 14962,
+          "turns": 12,
+          "subagents": 0,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 17,
+            "Grep": 2,
+            "Bash": 5,
+            "run_tests": 2,
+            "get_diff": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 1,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "pipeline-2.diff"
+        },
+        {
+          "trial": 3,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.3389394,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "analyzer",
+              "cost_usd": 0.0818629,
+              "estimated": false
+            },
+            {
+              "agent": "planner",
+              "cost_usd": 0.047858500000000005,
+              "estimated": false
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.0967209,
+              "estimated": false
+            },
+            {
+              "agent": "verifier",
+              "cost_usd": 0.1124971,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 92.772,
+          "total_tokens": 159078,
+          "input_tokens": 145313,
+          "cache_read_tokens": 97414,
+          "cache_write_tokens": 47875,
+          "output_tokens": 13765,
+          "turns": 12,
+          "subagents": 0,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 17,
+            "Grep": 1,
+            "Bash": 5,
+            "run_tests": 2,
+            "get_diff": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 1,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "pipeline-3.diff"
+        }
+      ]
+    },
+    "fan_out": {
+      "successes": 3,
+      "score": 10,
+      "cost_usd": 0.388995,
+      "stages": [
+        {
+          "agent": "splitter",
+          "cost_usd": 0.075727,
+          "estimated": false
+        },
+        {
+          "agent": "worker-1",
+          "cost_usd": 0.064344,
+          "estimated": false
+        },
+        {
+          "agent": "worker-2",
+          "cost_usd": 0.082778,
+          "estimated": false
+        },
+        {
+          "agent": "worker-3",
+          "cost_usd": 0.062453,
+          "estimated": false
+        },
+        {
+          "agent": "merger",
+          "cost_usd": 0.103694,
+          "estimated": false
+        }
+      ],
+      "latency_seconds": 74.94,
+      "total_tokens": 231877,
+      "input_tokens": 216930,
+      "output_tokens": 14947,
+      "turns": 17,
+      "tool_calls": {
+        "Glob": 1,
+        "Read": 19,
+        "Bash": 8.7,
+        "run_tests": 2.7,
+        "get_diff": 0.7,
+        "Grep": 0.3,
+        "Edit": 0.7,
+        "Write": 0.3
+      },
+      "rubric_scores": {
+        "import_reported": 1,
+        "import_elsewhere": 2,
+        "split_reported": 1,
+        "split_elsewhere": 2,
+        "catalog_reported": 1,
+        "catalog_elsewhere": 1,
+        "catalog_guarded": 1,
+        "month_reported": 1,
+        "month_elsewhere": 2,
+        "still_cached": 1,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 0,
+        "cost_usd": 0.028686,
+        "latency_seconds": 12.09,
+        "total_tokens": 21533
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.38437380000000004,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "splitter",
+              "cost_usd": 0.07495180000000001,
+              "estimated": false
+            },
+            {
+              "agent": "worker-1",
+              "cost_usd": 0.0650033,
+              "estimated": false
+            },
+            {
+              "agent": "worker-2",
+              "cost_usd": 0.05901390000000001,
+              "estimated": false
+            },
+            {
+              "agent": "worker-3",
+              "cost_usd": 0.0763482,
+              "estimated": false
+            },
+            {
+              "agent": "merger",
+              "cost_usd": 0.1090566,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 65.963,
+          "total_tokens": 229955,
+          "input_tokens": 216395,
+          "cache_read_tokens": 158138,
+          "cache_write_tokens": 58223,
+          "output_tokens": 13560,
+          "turns": 17,
+          "subagents": 3,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 17,
+            "Bash": 9,
+            "run_tests": 4,
+            "get_diff": 1,
+            "Grep": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 1,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "fan_out-1.diff"
+        },
+        {
+          "trial": 2,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.4197116,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "splitter",
+              "cost_usd": 0.074564,
+              "estimated": false
+            },
+            {
+              "agent": "worker-1",
+              "cost_usd": 0.06704879999999999,
+              "estimated": false
+            },
+            {
+              "agent": "worker-2",
+              "cost_usd": 0.11407310000000001,
+              "estimated": false
+            },
+            {
+              "agent": "worker-3",
+              "cost_usd": 0.05550400000000001,
+              "estimated": false
+            },
+            {
+              "agent": "merger",
+              "cost_usd": 0.10852170000000001,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 88.684,
+          "total_tokens": 254306,
+          "input_tokens": 236869,
+          "cache_read_tokens": 180016,
+          "cache_write_tokens": 56817,
+          "output_tokens": 17437,
+          "turns": 18,
+          "subagents": 3,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 23,
+            "Bash": 8,
+            "Edit": 2,
+            "Write": 1,
+            "run_tests": 3
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 1,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "fan_out-2.diff"
+        },
+        {
+          "trial": 3,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.36289980000000005,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "splitter",
+              "cost_usd": 0.077664,
+              "estimated": false
+            },
+            {
+              "agent": "worker-1",
+              "cost_usd": 0.0609794,
+              "estimated": false
+            },
+            {
+              "agent": "worker-2",
+              "cost_usd": 0.0752457,
+              "estimated": false
+            },
+            {
+              "agent": "worker-3",
+              "cost_usd": 0.05550800000000001,
+              "estimated": false
+            },
+            {
+              "agent": "merger",
+              "cost_usd": 0.0935027,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 70.184,
+          "total_tokens": 211369,
+          "input_tokens": 197526,
+          "cache_read_tokens": 145018,
+          "cache_write_tokens": 52476,
+          "output_tokens": 13843,
+          "turns": 16,
+          "subagents": 3,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 17,
+            "Bash": 9,
+            "get_diff": 1,
+            "run_tests": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 1,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "fan_out-3.diff"
+        }
+      ]
+    },
+    "hierarchical": {
+      "successes": 3,
+      "score": 10,
+      "cost_usd": 0.215277,
+      "stages": [
+        {
+          "agent": "coordinator",
+          "cost_usd": 0.060469,
+          "estimated": true
+        },
+        {
+          "agent": "implementer",
+          "cost_usd": 0.123818,
+          "estimated": true
+        },
+        {
+          "agent": "code-analyst",
+          "cost_usd": 0.030989,
+          "estimated": true
+        }
+      ],
+      "latency_seconds": 78.14,
+      "total_tokens": 125763,
+      "input_tokens": 114413,
+      "output_tokens": 11350,
+      "turns": 9.7,
+      "tool_calls": {
+        "Bash": 3.3,
+        "run_tests": 2,
+        "get_diff": 1.7,
+        "Agent": 1.3,
+        "Glob": 1,
+        "Read": 6,
+        "Grep": 0.7
+      },
+      "rubric_scores": {
+        "import_reported": 1,
+        "import_elsewhere": 2,
+        "split_reported": 1,
+        "split_elsewhere": 2,
+        "catalog_reported": 1,
+        "catalog_elsewhere": 1,
+        "catalog_guarded": 1,
+        "month_reported": 1,
+        "month_elsewhere": 2,
+        "still_cached": 1,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 0,
+        "cost_usd": 0.051169,
+        "latency_seconds": 19.44,
+        "total_tokens": 9445
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.2117401,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "coordinator",
+              "cost_usd": 0.06040819287497033,
+              "estimated": true
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.15133190712502964,
+              "estimated": true
+            }
+          ],
+          "latency_seconds": 74.247,
+          "total_tokens": 125947,
+          "input_tokens": 115500,
+          "cache_read_tokens": 81311,
+          "cache_write_tokens": 34171,
+          "output_tokens": 10447,
+          "turns": 9,
+          "subagents": 1,
+          "tool_calls": {
+            "Bash": 4,
+            "run_tests": 2,
+            "get_diff": 2,
+            "Agent": 1,
+            "Glob": 1,
+            "Read": 1,
+            "Grep": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 1,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "hierarchical-1.diff"
+        },
+        {
+          "trial": 2,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.2681222,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "coordinator",
+              "cost_usd": 0.06255944874831505,
+              "estimated": true
+            },
+            {
+              "agent": "code-analyst",
+              "cost_usd": 0.09296761464123023,
+              "estimated": true
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.1125951366104547,
+              "estimated": true
+            }
+          ],
+          "latency_seconds": 99.236,
+          "total_tokens": 135115,
+          "input_tokens": 120296,
+          "cache_read_tokens": 81617,
+          "cache_write_tokens": 38657,
+          "output_tokens": 14819,
+          "turns": 11,
+          "subagents": 2,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 17,
+            "Agent": 2,
+            "Bash": 3,
+            "run_tests": 2,
+            "get_diff": 2
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 1,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "hierarchical-2.diff"
+        },
+        {
+          "trial": 3,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.16596829999999999,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "coordinator",
+              "cost_usd": 0.05844025549218295,
+              "estimated": true
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.10752804450781703,
+              "estimated": true
+            }
+          ],
+          "latency_seconds": 60.936,
+          "total_tokens": 116228,
+          "input_tokens": 107443,
+          "cache_read_tokens": 84608,
+          "cache_write_tokens": 22817,
+          "output_tokens": 8785,
+          "turns": 9,
+          "subagents": 1,
+          "tool_calls": {
+            "Bash": 3,
+            "run_tests": 2,
+            "Agent": 1,
+            "Glob": 1,
+            "get_diff": 1,
+            "Grep": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 1,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "hierarchical-3.diff"
+        }
+      ]
+    }
+  },
+  "winner": {
+    "accuracy": "single",
+    "cost": "single",
+    "speed": "single",
+    "tokens": "single",
+    "overall": "single",
+    "tied": [
+      "single",
+      "pipeline",
+      "fan_out",
+      "hierarchical"
+    ]
+  }
+}

@@ -1,0 +1,1054 @@
+{
+  "format": 1,
+  "run_id": "run-2026-12-30-234904-zfb8",
+  "timestamp": "2026-12-30T23:49:04.989Z",
+  "splitbench_version": "1.8",
+  "task": "fix-root-causes",
+  "description": "Trace four bug reports to their causes",
+  "model": "claude-sonnet-5-5",
+  "effort": "low",
+  "credential": "plan",
+  "parallel": true,
+  "repeat": 3,
+  "max_turns": 50,
+  "max_budget_usd": 3,
+  "judged": false,
+  "judge_cost_usd": 0,
+  "pipeline_retry": false,
+  "rubric_points": {
+    "import_reported": 1,
+    "import_elsewhere": 2,
+    "split_reported": 1,
+    "split_elsewhere": 2,
+    "catalog_reported": 1,
+    "catalog_elsewhere": 1,
+    "catalog_guarded": 1,
+    "month_reported": 1,
+    "month_elsewhere": 2,
+    "still_cached": 1,
+    "tests_pass": 1,
+    "tests_added": 1,
+    "code_quality": 2
+  },
+  "timeout_seconds": 900,
+  "test_case": {
+    "path": "fix-root-causes",
+    "sha256": "7f3cebae45ef82b2ade14347f8e9dbce28308a45a17c95aae8abf316f8a1166b"
+  },
+  "project_tree": "c2eb1e9b878d6d41d7a8e63426a10fc03501ae72",
+  "results": {
+    "single": {
+      "successes": 3,
+      "score": 8.23,
+      "cost_usd": 0.08287,
+      "stages": [
+        {
+          "agent": "agent",
+          "cost_usd": 0.08287,
+          "estimated": false
+        }
+      ],
+      "latency_seconds": 25.6,
+      "total_tokens": 91670,
+      "input_tokens": 88491,
+      "output_tokens": 3179,
+      "turns": 6.3,
+      "tool_calls": {
+        "Bash": 5.3
+      },
+      "rubric_scores": {
+        "import_reported": 1,
+        "import_elsewhere": 2,
+        "split_reported": 1,
+        "split_elsewhere": 2,
+        "catalog_reported": 1,
+        "catalog_elsewhere": 0,
+        "catalog_guarded": 0,
+        "month_reported": 1,
+        "month_elsewhere": 1.33,
+        "still_cached": 1,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 0.81,
+        "cost_usd": 0.014675,
+        "latency_seconds": 7.2,
+        "total_tokens": 43502
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 8.7,
+          "cost_usd": 0.0685073,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "agent",
+              "cost_usd": 0.0685073,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 18.413,
+          "total_tokens": 51270,
+          "input_tokens": 48827,
+          "cache_read_tokens": 38773,
+          "cache_write_tokens": 10046,
+          "output_tokens": 2443,
+          "turns": 4,
+          "subagents": 0,
+          "tool_calls": {
+            "Bash": 3
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (3.293458ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 95.88325\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (3.293458ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-X8uu1O/single-1-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.973167ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.474917\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.973167ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-X8uu1O/single-1-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "single-1.diff"
+        },
+        {
+          "trial": 2,
+          "status": "success",
+          "score": 7.3,
+          "cost_usd": 0.0978394,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "agent",
+              "cost_usd": 0.0978394,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 32.806,
+          "total_tokens": 137722,
+          "input_tokens": 133863,
+          "cache_read_tokens": 122094,
+          "cache_write_tokens": 11751,
+          "output_tokens": 3859,
+          "turns": 9,
+          "subagents": 0,
+          "tool_calls": {
+            "Bash": 8
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 0,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (1.912667ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.781708\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (1.912667ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-X8uu1O/single-2-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.342709ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.937333\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.342709ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-X8uu1O/single-2-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "✖ month elsewhere: statements, promotions and the next month (1.9745ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.63275\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:107:1\n✖ month elsewhere: statements, promotions and the next month (1.9745ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '2026-03-01 to 2026-04-01\\n2026-03-31  A1  $10.00'\n  - '2026-03-01 to 2026-03-31\\n2026-03-31  A1  $10.00'\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-X8uu1O/single-2-grading/work/hidden/shop.test.js:111:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '2026-03-01 to 2026-04-01\\n2026-03-31  A1  $10.00',\n    expected: '2026-03-01 to 2026-03-31\\n2026-03-31  A1  $10.00',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "single-2.diff"
+        },
+        {
+          "trial": 3,
+          "status": "success",
+          "score": 8.7,
+          "cost_usd": 0.08226199999999999,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "agent",
+              "cost_usd": 0.08226199999999999,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 25.589,
+          "total_tokens": 86018,
+          "input_tokens": 82784,
+          "cache_read_tokens": 72100,
+          "cache_write_tokens": 10672,
+          "output_tokens": 3234,
+          "turns": 6,
+          "subagents": 0,
+          "tool_calls": {
+            "Bash": 5
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (2.464916ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.600833\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (2.464916ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-X8uu1O/single-3-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.703292ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 71.991542\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.703292ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-X8uu1O/single-3-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "single-3.diff"
+        }
+      ]
+    },
+    "pipeline": {
+      "successes": 3,
+      "score": 9.77,
+      "cost_usd": 0.275437,
+      "stages": [
+        {
+          "agent": "analyzer",
+          "cost_usd": 0.07688,
+          "estimated": false
+        },
+        {
+          "agent": "planner",
+          "cost_usd": 0.033063,
+          "estimated": false
+        },
+        {
+          "agent": "implementer",
+          "cost_usd": 0.110609,
+          "estimated": false
+        },
+        {
+          "agent": "verifier",
+          "cost_usd": 0.054885,
+          "estimated": false
+        }
+      ],
+      "latency_seconds": 79.27,
+      "total_tokens": 195870,
+      "input_tokens": 184801,
+      "output_tokens": 11069,
+      "turns": 16,
+      "tool_calls": {
+        "Glob": 1,
+        "Read": 19,
+        "Grep": 1.3,
+        "Bash": 5.3,
+        "run_tests": 2.3,
+        "get_diff": 1
+      },
+      "rubric_scores": {
+        "import_reported": 1,
+        "import_elsewhere": 2,
+        "split_reported": 1,
+        "split_elsewhere": 2,
+        "catalog_reported": 1,
+        "catalog_elsewhere": 1,
+        "catalog_guarded": 0.67,
+        "month_reported": 1,
+        "month_elsewhere": 2,
+        "still_cached": 1,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 0.4,
+        "cost_usd": 0.004872,
+        "latency_seconds": 0.52,
+        "total_tokens": 25309
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 9.3,
+          "cost_usd": 0.2810164,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "analyzer",
+              "cost_usd": 0.0765065,
+              "estimated": false
+            },
+            {
+              "agent": "planner",
+              "cost_usd": 0.029171900000000004,
+              "estimated": false
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.11767050000000001,
+              "estimated": false
+            },
+            {
+              "agent": "verifier",
+              "cost_usd": 0.0576675,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 79.861,
+          "total_tokens": 213369,
+          "input_tokens": 202750,
+          "cache_read_tokens": 163104,
+          "cache_write_tokens": 39612,
+          "output_tokens": 10619,
+          "turns": 17,
+          "subagents": 0,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 18,
+            "Grep": 1,
+            "Bash": 7,
+            "run_tests": 4,
+            "get_diff": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.45225ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.286334\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.45225ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-X8uu1O/pipeline-1-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "pipeline-1.diff"
+        },
+        {
+          "trial": 2,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.2720287,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "analyzer",
+              "cost_usd": 0.07744229999999999,
+              "estimated": false
+            },
+            {
+              "agent": "planner",
+              "cost_usd": 0.023985400000000004,
+              "estimated": false
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.11941790000000001,
+              "estimated": false
+            },
+            {
+              "agent": "verifier",
+              "cost_usd": 0.0511831,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 79.019,
+          "total_tokens": 207392,
+          "input_tokens": 196079,
+          "cache_read_tokens": 160347,
+          "cache_write_tokens": 35700,
+          "output_tokens": 11313,
+          "turns": 16,
+          "subagents": 0,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 16,
+            "Grep": 2,
+            "Bash": 5,
+            "run_tests": 2,
+            "get_diff": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 1,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "pipeline-2.diff"
+        },
+        {
+          "trial": 3,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.27326510000000004,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "analyzer",
+              "cost_usd": 0.07669039999999999,
+              "estimated": false
+            },
+            {
+              "agent": "planner",
+              "cost_usd": 0.0460316,
+              "estimated": false
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.09473960000000001,
+              "estimated": false
+            },
+            {
+              "agent": "verifier",
+              "cost_usd": 0.055803500000000006,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 78.923,
+          "total_tokens": 166850,
+          "input_tokens": 155575,
+          "cache_read_tokens": 118391,
+          "cache_write_tokens": 37154,
+          "output_tokens": 11275,
+          "turns": 15,
+          "subagents": 0,
+          "tool_calls": {
+            "Glob": 1,
+            "Read": 23,
+            "Grep": 1,
+            "Bash": 4,
+            "get_diff": 1,
+            "run_tests": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 1,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "pipeline-3.diff"
+        }
+      ]
+    },
+    "fan_out": {
+      "successes": 3,
+      "score": 9.1,
+      "cost_usd": 0.219774,
+      "stages": [
+        {
+          "agent": "splitter",
+          "cost_usd": 0.012545,
+          "estimated": false
+        },
+        {
+          "agent": "worker-1",
+          "cost_usd": 0.0764,
+          "estimated": false
+        },
+        {
+          "agent": "worker-2",
+          "cost_usd": 0.076003,
+          "estimated": false
+        },
+        {
+          "agent": "merger",
+          "cost_usd": 0.054825,
+          "estimated": false
+        }
+      ],
+      "latency_seconds": 41.16,
+      "total_tokens": 271963,
+      "input_tokens": 264600,
+      "output_tokens": 7362,
+      "turns": 20.7,
+      "tool_calls": {
+        "Glob": 1,
+        "Bash": 14.7,
+        "Write": 0.7,
+        "Edit": 1.3,
+        "run_tests": 1.3
+      },
+      "rubric_scores": {
+        "import_reported": 1,
+        "import_elsewhere": 2,
+        "split_reported": 1,
+        "split_elsewhere": 2,
+        "catalog_reported": 1,
+        "catalog_elsewhere": 0.67,
+        "catalog_guarded": 0,
+        "month_reported": 1,
+        "month_elsewhere": 2,
+        "still_cached": 1,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 0.35,
+        "cost_usd": 0.019541,
+        "latency_seconds": 5.96,
+        "total_tokens": 68312
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 9.3,
+          "cost_usd": 0.2292844,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "splitter",
+              "cost_usd": 0.0145737,
+              "estimated": false
+            },
+            {
+              "agent": "worker-1",
+              "cost_usd": 0.0681881,
+              "estimated": false
+            },
+            {
+              "agent": "worker-2",
+              "cost_usd": 0.0848743,
+              "estimated": false
+            },
+            {
+              "agent": "merger",
+              "cost_usd": 0.06164829999999999,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 42.902,
+          "total_tokens": 238327,
+          "input_tokens": 230335,
+          "cache_read_tokens": 197924,
+          "cache_write_tokens": 32375,
+          "output_tokens": 7992,
+          "turns": 18,
+          "subagents": 2,
+          "tool_calls": {
+            "Glob": 1,
+            "Bash": 9,
+            "Write": 2,
+            "Edit": 2,
+            "run_tests": 2
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.36175ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.671708\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.36175ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-X8uu1O/fan_out-1-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "fan_out-1.diff"
+        },
+        {
+          "trial": 2,
+          "status": "success",
+          "score": 8.7,
+          "cost_usd": 0.19729839999999998,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "splitter",
+              "cost_usd": 0.011035900000000001,
+              "estimated": false
+            },
+            {
+              "agent": "worker-1",
+              "cost_usd": 0.07214069999999999,
+              "estimated": false
+            },
+            {
+              "agent": "worker-2",
+              "cost_usd": 0.0708662,
+              "estimated": false
+            },
+            {
+              "agent": "merger",
+              "cost_usd": 0.0432556,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 34.522,
+          "total_tokens": 226990,
+          "input_tokens": 220632,
+          "cache_read_tokens": 191984,
+          "cache_write_tokens": 28612,
+          "output_tokens": 6358,
+          "turns": 18,
+          "subagents": 2,
+          "tool_calls": {
+            "Glob": 1,
+            "Bash": 13,
+            "Edit": 1,
+            "run_tests": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 0,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "✖ catalog elsewhere: packing twice gives the same list (2.2625ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.505292\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:70:1\n✖ catalog elsewhere: packing twice gives the same list (2.2625ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n      'bubble wrap',\n  +   'bubble wrap'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-X8uu1O/fan_out-2-grading/work/hidden/shop.test.js:75:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'bubble wrap', 'bubble wrap' ],\n    expected: [ 'shade', 'base', 'bubble wrap' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.365166ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.974542\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.365166ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-X8uu1O/fan_out-2-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "fan_out-2.diff"
+        },
+        {
+          "trial": 3,
+          "status": "success",
+          "score": 9.3,
+          "cost_usd": 0.23273800000000003,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "splitter",
+              "cost_usd": 0.012025899999999999,
+              "estimated": false
+            },
+            {
+              "agent": "worker-1",
+              "cost_usd": 0.08887160000000001,
+              "estimated": false
+            },
+            {
+              "agent": "worker-2",
+              "cost_usd": 0.0722699,
+              "estimated": false
+            },
+            {
+              "agent": "merger",
+              "cost_usd": 0.0595706,
+              "estimated": false
+            }
+          ],
+          "latency_seconds": 46.051,
+          "total_tokens": 350571,
+          "input_tokens": 342834,
+          "cache_read_tokens": 311760,
+          "cache_write_tokens": 31022,
+          "output_tokens": 7737,
+          "turns": 26,
+          "subagents": 2,
+          "tool_calls": {
+            "Glob": 1,
+            "Bash": 22,
+            "run_tests": 1,
+            "Edit": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.384333ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.235625\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.384333ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-X8uu1O/fan_out-3-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "fan_out-3.diff"
+        }
+      ]
+    },
+    "hierarchical": {
+      "successes": 3,
+      "score": 9.53,
+      "cost_usd": 0.102631,
+      "stages": [
+        {
+          "agent": "coordinator",
+          "cost_usd": 0.023828,
+          "estimated": true
+        },
+        {
+          "agent": "implementer",
+          "cost_usd": 0.078804,
+          "estimated": true
+        }
+      ],
+      "latency_seconds": 34.88,
+      "total_tokens": 90559,
+      "input_tokens": 85853,
+      "output_tokens": 4706,
+      "turns": 8.3,
+      "tool_calls": {
+        "Glob": 1,
+        "Agent": 1,
+        "Bash": 2.7,
+        "run_tests": 2.7
+      },
+      "rubric_scores": {
+        "import_reported": 1,
+        "import_elsewhere": 2,
+        "split_reported": 1,
+        "split_elsewhere": 2,
+        "catalog_reported": 1,
+        "catalog_elsewhere": 1,
+        "catalog_guarded": 0.33,
+        "month_reported": 1,
+        "month_elsewhere": 2,
+        "still_cached": 1,
+        "tests_pass": 1,
+        "tests_added": 1
+      },
+      "spread": {
+        "score": 0.4,
+        "cost_usd": 0.019849,
+        "latency_seconds": 5.51,
+        "total_tokens": 16927
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "success",
+          "score": 10,
+          "cost_usd": 0.1226305,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "coordinator",
+              "cost_usd": 0.02635646942879432,
+              "estimated": true
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.09627403057120569,
+              "estimated": true
+            }
+          ],
+          "latency_seconds": 39.947,
+          "total_tokens": 100949,
+          "input_tokens": 95707,
+          "cache_read_tokens": 73060,
+          "cache_write_tokens": 22627,
+          "output_tokens": 5242,
+          "turns": 9,
+          "subagents": 1,
+          "tool_calls": {
+            "Glob": 1,
+            "Agent": 1,
+            "Bash": 3,
+            "run_tests": 3
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 1,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "hierarchical-1.diff"
+        },
+        {
+          "trial": 2,
+          "status": "success",
+          "score": 9.3,
+          "cost_usd": 0.10232829999999998,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "coordinator",
+              "cost_usd": 0.024877202494542724,
+              "estimated": true
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.07745109750545726,
+              "estimated": true
+            }
+          ],
+          "latency_seconds": 35.674,
+          "total_tokens": 99701,
+          "input_tokens": 94824,
+          "cache_read_tokens": 78723,
+          "cache_write_tokens": 16081,
+          "output_tokens": 4877,
+          "turns": 9,
+          "subagents": 1,
+          "tool_calls": {
+            "Glob": 1,
+            "Agent": 1,
+            "Bash": 3,
+            "run_tests": 3
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.336667ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.300667\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.336667ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-X8uu1O/hierarchical-2-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "hierarchical-2.diff"
+        },
+        {
+          "trial": 3,
+          "status": "success",
+          "score": 9.3,
+          "cost_usd": 0.0829351,
+          "estimated": false,
+          "stages": [
+            {
+              "agent": "coordinator",
+              "cost_usd": 0.020249035514572213,
+              "estimated": true
+            },
+            {
+              "agent": "implementer",
+              "cost_usd": 0.06268606448542778,
+              "estimated": true
+            }
+          ],
+          "latency_seconds": 29.013,
+          "total_tokens": 71027,
+          "input_tokens": 67028,
+          "cache_read_tokens": 53591,
+          "cache_write_tokens": 13423,
+          "output_tokens": 3999,
+          "turns": 7,
+          "subagents": 1,
+          "tool_calls": {
+            "Glob": 1,
+            "Bash": 2,
+            "run_tests": 2,
+            "Agent": 1
+          },
+          "rubric_scores": {
+            "import_reported": 1,
+            "import_elsewhere": 2,
+            "split_reported": 1,
+            "split_elsewhere": 2,
+            "catalog_reported": 1,
+            "catalog_elsewhere": 1,
+            "catalog_guarded": 0,
+            "month_reported": 1,
+            "month_elsewhere": 2,
+            "still_cached": 1,
+            "tests_pass": 1,
+            "tests_added": 1
+          },
+          "rubric_details": {
+            "import_reported": "",
+            "import_elsewhere": "",
+            "split_reported": "",
+            "split_elsewhere": "",
+            "catalog_reported": "",
+            "catalog_elsewhere": "",
+            "catalog_guarded": "✖ catalog guarded: callers cannot change what is cached (1.425208ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 69.333458\n\n✖ failing tests:\n\ntest at hidden/shop.test.js:78:1\n✖ catalog guarded: callers cannot change what is cached (1.425208ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'shade',\n      'base',\n  +   'extra'\n    ]\n  \n      at TestContext.<anonymous> (file:///private/var/folders/4q/p1p_vd7j6vvfsjp9vq4q4jbh0000gn/T/splitbench-X8uu1O/hierarchical-3-grading/work/hidden/shop.test.js:83:10)\n      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)\n      at Test.run (node:internal/test_runner/test:1446:25)\n      at Test.start (node:internal/test_runner/test:1306:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'shade', 'base', 'extra' ],\n    expected: [ 'shade', 'base' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }",
+            "month_reported": "",
+            "month_elsewhere": "",
+            "still_cached": "",
+            "tests_pass": "",
+            "tests_added": ""
+          },
+          "diff_file": "hierarchical-3.diff"
+        }
+      ]
+    }
+  },
+  "winner": {
+    "accuracy": "pipeline",
+    "cost": "single",
+    "speed": "single",
+    "tokens": "hierarchical",
+    "overall": "hierarchical",
+    "tied": [
+      "pipeline",
+      "hierarchical"
+    ]
+  }
+}
