@@ -303,6 +303,11 @@ Every run gets a directory in `splitbench-results/`:
 `splitbench report` turns a run into one web page, with what each architecture got
 right, where the money went, what it changed and its last message.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/report-dark.png">
+  <img src="docs/report-light.png" width="600" alt="A report on keep-comments: scores, cost and latency, then which rules each architecture fixed">
+</picture>
+
 It shows what each agent cost. Hierarchical figures are marked `~`, because the
 SDK reports one total for the coordinator and its team, which splitbench divides
 by how much each of them read and wrote.
