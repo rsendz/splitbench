@@ -1,8 +1,8 @@
 import { Box, Text } from "ink";
 import { type ArchitectureMetrics, elapsedMs } from "../../metrics/collector.ts";
-import { formatDuration, STATUS_LABELS } from "../../output/format.ts";
+import { formatDuration } from "../../output/format.ts";
 import { ARCHITECTURE_LABELS } from "../../types.ts";
-import { COLORS, statusColor } from "../theme.ts";
+import { COLORS, paneState } from "../theme.ts";
 import { Field } from "./Field.tsx";
 import { MetricsBar } from "./MetricsBar.tsx";
 import { Panel } from "./Panel.tsx";
@@ -21,6 +21,7 @@ const FIXED_LINES = 8;
 
 export function ArchitecturePane({ metrics, maxTurns, now, width, height }: Props) {
   const color = COLORS[metrics.id];
+  const state = paneState(metrics);
   const tools = Object.entries(metrics.toolCalls)
     .sort(([, a], [, b]) => b - a)
     .map(([name, count]) => `${name}(${count})`)
@@ -33,8 +34,8 @@ export function ArchitecturePane({ metrics, maxTurns, now, width, height }: Prop
       {/* Never shrinks, so a short pane loses lines from the bottom instead of overlapping them. */}
       <Box flexDirection="column" flexShrink={0}>
         <Box justifyContent="space-between">
-          <Text color={statusColor(metrics.status)} wrap="truncate">
-            ● {STATUS_LABELS[metrics.status]}
+          <Text bold color={state.color} wrap="truncate">
+            {state.icon} {state.label}
           </Text>
           <Text>{formatDuration(elapsedMs(metrics, now))}</Text>
         </Box>

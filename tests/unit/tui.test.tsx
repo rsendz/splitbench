@@ -6,6 +6,7 @@ import { parseDiff, wrapDiff } from "../../src/output/diff.ts";
 import { App } from "../../src/tui/App.tsx";
 import { ArchitecturePane } from "../../src/tui/components/ArchitecturePane.tsx";
 import { RunStore } from "../../src/tui/store.ts";
+import { COLORS, paneState } from "../../src/tui/theme.ts";
 import { type ArchitectureEvent, type LoggedEvent, NO_USAGE } from "../../src/types.ts";
 import { mockResult, mockTrial } from "../fixtures/mock-result.ts";
 import { tempDir } from "../helpers.ts";
@@ -51,6 +52,35 @@ test("a pane shows what its architecture is doing", () => {
     <ArchitecturePane metrics={metrics} maxTurns={50} now={83_000} width={50} height={13} />,
   );
   expect(lastFrame()).toMatchSnapshot();
+});
+
+test("a pane's state follows the run, in colors no architecture uses", () => {
+  const turn = events.filter((e) => e.type === "turn");
+  const steps: [ArchitectureEvent[], string][] = [
+    [[], "Waiting"],
+    [[{ type: "start" }], "Starting"],
+    [turn, "Running"],
+    [[{ type: "phase", phase: "Verifier (4/4)" }], "Finishing"],
+    // The verifier can send the work back.
+    [[{ type: "phase", phase: "Implementer (retry)" }], "Running"],
+    [[{ type: "phase", phase: "Merging" }], "Finishing"],
+    [[{ type: "end", status: "success" }], "Finished"],
+    [[{ type: "grading" }], "Grading"],
+    [[{ type: "graded", score: 9 }], "Scored"],
+  ];
+  let metrics = newMetrics("pipeline");
+  for (const [step, label] of steps) {
+    metrics = step.reduce((m, e) => applyEvent(m, e, 1), metrics);
+    const state = paneState(metrics);
+    expect(state.label).toBe(label);
+    expect(Object.values(COLORS)).not.toContain(state.color);
+  }
+});
+
+test("a failure stays visible while it is graded", () => {
+  const failed: ArchitectureEvent[] = [{ type: "end", status: "timeout" }, { type: "grading" }];
+  const metrics = failed.reduce((m, e) => applyEvent(m, e, 1), newMetrics("single"));
+  expect(paneState(metrics)).toMatchObject({ label: "Timed out", color: "red" });
 });
 
 test("a short pane keeps its first lines", () => {
