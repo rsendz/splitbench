@@ -7,6 +7,10 @@ Should this be one agent, or several? splitbench gives the same coding task to
 four agent architectures, grades what each one produced with tests they never
 see, and compares score, cost and latency.
 
+![Four architectures racing in the terminal, followed by the results](docs/demo.gif)
+
+*A real run on Claude Sonnet 5.5, played back at twenty times its speed.*
+
 **So far, the model has mattered more than the architecture.** I asked four
 Claude models to find and fix eight faulty rules in the ESLint codebase. On
 Sonnet 5.6 every architecture fixed all eight. On Sonnet 4.6 none fixed more
@@ -126,8 +130,7 @@ every model.
   the other three architectures missed none.
 - **Haiku 5.5 did far better than its price suggests.** Its pipeline fixed all
   eight ESLint rules for $0.24, where the cheapest Sonnet agents to do that cost
-  $0.86. Its other architectures missed one to four, so I'd want more runs before
-  counting on it.
+  $0.86. Its other architectures missed one to four of them.
 - **Sonnet 4.6 often fixed the symptom.** In 11 of 12 runs of `fix-root-causes`
   it stopped a refund from crashing but left the import that broke the order, so
   the refund was still wrong.
