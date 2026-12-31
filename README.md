@@ -11,10 +11,11 @@ see, and compares score, cost and latency.
 
 *A real run on Claude Sonnet 5.5, played back at twenty times its speed.*
 
-**So far, the model has mattered more than the architecture.** I asked four
-Claude models to find and fix eight faulty rules in the ESLint codebase. On
-Sonnet 5.6 every architecture fixed all eight. On Sonnet 4.6 none fixed more
-than four. Extra agents helped some models and got in the way of others.
+**A single agent on a newer model beats a specialized architecture on an older
+one.** Asked to find and fix eight faulty rules in the ESLint codebase, a single
+agent fixed all eight on Claude Sonnet 5.6 and 5.5. On Sonnet 4.6, no
+architecture fixed more than four. Extra agents were no safe upgrade either: they
+helped some models and got in the way of others.
 [The numbers](#what-i-found) are below.
 
 ```
