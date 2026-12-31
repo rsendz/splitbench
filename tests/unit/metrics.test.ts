@@ -113,6 +113,7 @@ test("prices a known model and gives up on others", () => {
   const million = { ...NO_USAGE, inputTokens: 1e6, outputTokens: 1e6 };
   expect(estimateCost("claude-sonnet-5-6", million)).toBeCloseTo(12);
   expect(estimateCost("claude-sonnet-4-6", million)).toBeCloseTo(18);
+  expect(estimateCost("claude-sonnet-5", million)).toBeCloseTo(12);
   expect(estimateCost("something-else", million)).toBe(0);
 });
 

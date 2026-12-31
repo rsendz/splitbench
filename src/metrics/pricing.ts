@@ -8,10 +8,17 @@ import type { Usage } from "../types.ts";
  * From https://platform.claude.com/docs/en/about-claude/pricing
  */
 const PRICES: [prefix: string, input: number, read: number, write: number, output: number][] = [
+  ["claude-fable-5-2", 8, 0.2, 16, 40],
+  ["claude-opus-5-6", 4, 0.2, 8, 20],
+  ["claude-opus-5-5", 4, 0.2, 8, 20],
+  ["claude-opus-5", 5, 0.5, 10, 25],
+  ["claude-opus-4", 5, 0.5, 10, 25],
   ["claude-sonnet-5-6", 2, 0.1, 4, 10],
   ["claude-sonnet-5-5", 2, 0.1, 4, 10],
-  ["claude-sonnet-4-6", 3, 0.3, 6, 15],
+  ["claude-sonnet-5", 2, 0.2, 4, 10],
+  ["claude-sonnet-4", 3, 0.3, 6, 15],
   ["claude-haiku-5-5", 0.1, 0.01, 0.2, 0.5],
+  ["claude-haiku-4-5", 1, 0.1, 2, 5],
 ];
 
 /** Returns 0 for a model without a listed price. */
